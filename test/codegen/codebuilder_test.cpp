@@ -13,8 +13,11 @@
 #include <targetmock.h>
 #include <enginemock.h>
 #include <randomgeneratormock.h>
+#include <cmath>
+#include <limits>
 
 #include "codegentestutils.h"
+#include "testfunctions.h"
 
 using namespace libscratchcpp;
 
@@ -3946,4 +3949,58 @@ TEST_F(CodeBuilderTest, UnknownTypeReporter)
     ASSERT_TRUE(value_isNumber(&ret));
     ASSERT_EQ(value_toDouble(&ret), 5.2);
     value_free(&ret);
+}
+
+TEST_F(CodeBuilderTest, RepeatRoundsAndClampsCounts)
+{
+    for (double count : { -std::numeric_limits<double>::infinity(), -2.0, 0.0, 0.49, 0.5, 2.4, 2.5, std::numeric_limits<double>::quiet_NaN() }) {
+        auto *builder = m_utils.createBuilder(true);
+        builder->addFunctionCall("test_reset_counter", Compiler::StaticType::Void, {}, {});
+        auto *value = builder->addFunctionCall("test_const_number", Compiler::StaticType::Number, { Compiler::StaticType::Number }, { builder->addConstValue(count) });
+        builder->beginRepeatLoop(value);
+        builder->addFunctionCall("test_increment_counter", Compiler::StaticType::Void, {}, {});
+        builder->endLoop();
+        auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+        continue;
+#endif
+        Script script(&m_utils.target(), nullptr, nullptr);
+        script.setCode(code);
+        Thread thread(&m_utils.target(), nullptr, &script);
+        auto ctx = code->createExecutionContext(&thread);
+        code->run(ctx.get());
+        const double expected = count > 0 ? std::round(count) : 0;
+        EXPECT_EQ(test_get_counter(), expected) << count;
+        EXPECT_TRUE(code->isFinished(ctx.get()));
+    }
+}
+
+TEST_F(CodeBuilderTest, StopAndThreadStopExitInfiniteRepeat)
+{
+    for (bool warp : { false, true }) {
+        for (bool threadStop : { false, true }) {
+            auto *builder = m_utils.createBuilder(warp);
+            builder->beginRepeatLoop(builder->addConstValue(std::numeric_limits<double>::infinity()));
+            auto *index = builder->addLoopIndex();
+            builder->beginIfStatement(builder->createCmpGT(index, builder->addConstValue(1)));
+            if (threadStop)
+                builder->createThreadStop();
+            else
+                builder->createStop();
+            builder->endIf();
+            builder->endLoop();
+            builder->addFunctionCall("test_unreachable", Compiler::StaticType::Void, {}, {});
+            auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+            continue;
+#endif
+            Script script(&m_utils.target(), nullptr, nullptr);
+            script.setCode(code);
+            Thread thread(&m_utils.target(), nullptr, &script);
+            auto ctx = code->createExecutionContext(&thread);
+            for (int i = 0; i < 4 && !code->isFinished(ctx.get()); ++i)
+                code->run(ctx.get());
+            EXPECT_TRUE(code->isFinished(ctx.get()));
+        }
+    }
 }
