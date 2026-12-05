@@ -2,6 +2,8 @@
 
 #pragma once
 
+#include <functional>
+
 #include "cppnamedidentifier.h"
 #include "cppcodestream.h"
 
@@ -51,6 +53,13 @@ class CppFunctionCall
         {
             sep();
             m_out.addToLine(expr);
+            return *this;
+        }
+
+        CppFunctionCall &param(const std::function<void(CppCodeStream &)> &emit)
+        {
+            sep();
+            emit(m_out);
             return *this;
         }
 

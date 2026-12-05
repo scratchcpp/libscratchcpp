@@ -23,10 +23,14 @@ const std::unordered_map<Compiler::StaticType, CppIdentifier::Type> CppCodeGener
 
 const std::unordered_map<CppCodeGenerator::Header, std::string> CppCodeGenerator::m_headers = {
     { Header::Limits, "<limits>" },
+    { Header::Cmath, "<cmath>" },
+    { Header::Cstring, "<cstring>" },
     { Header::Value, "<scratchcpp/value.h>" },
     { Header::StringPtr, "<scratchcpp/stringptr.h>" },
+    { Header::StringFunctions, "<scratchcpp/string_functions.h>" },
     { Header::ValueData, "<scratchcpp/valuedata.h>" },
     { Header::ValueFunctions, "<scratchcpp/value_functions.h>" },
+    { Header::Functions, "\"cppfunctions.h\"" },
     { Header::OwnedValue, "\"cppownedvalue.h\"" },
     { Header::ExecutionContext, "<scratchcpp/executioncontext.h>" },
     { Header::Target, "<scratchcpp/target.h>" }
@@ -266,6 +270,7 @@ const CppIdentifier *CppCodeGenerator::castValue(CppValue *value, Compiler::Stat
     assert(value->type() != Compiler::StaticType::Void && targetType != Compiler::StaticType::Void);
     const CppNamedIdentifier *source = static_cast<const CppNamedIdentifier *>(createValue(value));
     const CppNamedIdentifier *result = createNamedIdentifier(m_valueTypeMap.at(targetType), "castValue", true);
+    const auto hasType = [value](Compiler::StaticType type) { return (value->type() & type) == type; };
     const CppNamedIdentifier *valueType = createNamedIdentifier(CppIdentifier::Type::ValueType, "valueType", true);
 
     m_codeStream.beginLine();
@@ -275,73 +280,76 @@ const CppIdentifier *CppCodeGenerator::castValue(CppValue *value, Compiler::Stat
     typeAssignment.close();
     m_codeStream.endLine();
 
-    const CppNamedIdentifier *stringResult = targetType == Compiler::StaticType::String ? addStringAlloca() : nullptr;
+    const CppNamedIdentifier *stringResult = targetType == Compiler::StaticType::String && hasType(Compiler::StaticType::Number) ? addStringAlloca() : nullptr;
     CppSwitch sw(m_codeStream, valueType);
-    const auto emitCase = [&](ValueType fromType, const std::string &, const std::string &expression) {
+
+    const auto beginCase = [&](ValueType fromType) {
+        if (!hasType(TypeUtils::mapType(fromType)))
+            return false;
+
         sw.addCase("ValueType::" + (fromType == ValueType::Number ? std::string("Number") : fromType == ValueType::Bool ? "Bool" : "String"));
-        m_codeStream.beginLine();
-        CppAssignment assignment(m_codeStream, result);
-        m_codeStream.addToLine(expression);
-        assignment.close();
-        m_codeStream.endLine();
+        return true;
+    };
+
+    const auto endCase = [&]() {
         m_codeStream.beginLine();
         m_codeStream.addToLine("break;");
         m_codeStream.endLine();
     };
 
+    const auto emitCase = [&](ValueType fromType, const CppExpression &expr) {
+        if (!beginCase(fromType))
+            return;
+
+        emitAssignment(result, expr);
+        endCase();
+    };
+
     includeHeader(Header::ValueData);
+    const CppExpression number(source->name + ".numberValue");
+    const CppExpression boolean(source->name + ".boolValue");
+    const CppExpression string(source->name + ".stringValue");
 
     if (targetType == Compiler::StaticType::Number) {
-        emitCase(ValueType::Number, "numberValue", source->name + ".numberValue");
-        emitCase(ValueType::Bool, "boolValue", "static_cast<double>(" + source->name + ".boolValue)");
-        includeHeader(Header::ValueFunctions);
-        emitCase(ValueType::String, "stringValue", "value_stringToDouble(" + source->name + ".stringValue)");
+        emitCase(ValueType::Number, number);
+        emitCase(ValueType::Bool, CppExpression::call("static_cast<double>", { boolean }));
+
+        if (hasType(Compiler::StaticType::String)) {
+            includeHeader(Header::ValueFunctions);
+            emitCase(ValueType::String, CppExpression::call("value_stringToDouble", { string }));
+        }
     } else if (targetType == Compiler::StaticType::Bool) {
-        emitCase(ValueType::Number, "numberValue", "(" + source->name + ".numberValue != 0.0)");
-        emitCase(ValueType::Bool, "boolValue", source->name + ".boolValue");
-        includeHeader(Header::ValueFunctions);
-        emitCase(ValueType::String, "stringValue", "value_stringToBool(" + source->name + ".stringValue)");
+        if (hasType(Compiler::StaticType::Number)) {
+            includeHeader(Header::Cmath);
+            emitCase(ValueType::Number, CppExpression::binary(CppExpression::binary(number, "!=", "0.0"), "&&", CppExpression::unary("!", CppExpression::call("std::isnan", { number }))));
+        }
+
+        emitCase(ValueType::Bool, boolean);
+
+        if (hasType(Compiler::StaticType::String)) {
+            includeHeader(Header::ValueFunctions);
+            emitCase(ValueType::String, CppExpression::call("value_stringToBool", { string }));
+        }
     } else if (targetType == Compiler::StaticType::String) {
-        includeHeader(Header::ValueFunctions);
+        // Number conversion writes into storage; bool conversion returns a stable pointer.
+        if (beginCase(ValueType::Number)) {
+            includeHeader(Header::ValueFunctions);
+            m_codeStream.beginLine();
+            CppFunctionCall numberCall(m_codeStream, "value_doubleToStringPtr");
+            numberCall.param([&](CppCodeStream &out) { number.emit(out); }).param(stringResult);
+            numberCall.close();
+            m_codeStream.addToLine(";");
+            m_codeStream.endLine();
+            emitAssignment(result, expression(stringResult));
+            endCase();
+        }
 
-        // The string destination is passed to the number conversion routine; bool conversion returns a stable pointer.
-        sw.addCase("ValueType::Number");
-        m_codeStream.beginLine();
+        if (hasType(Compiler::StaticType::Bool)) {
+            includeHeader(Header::ValueFunctions);
+            emitCase(ValueType::Bool, CppExpression::call("const_cast<StringPtr *>", { CppExpression::call("value_boolToStringPtr", { boolean }) }));
+        }
 
-        CppFunctionCall numberCall(m_codeStream, "value_doubleToStringPtr");
-        numberCall.param(source->name + ".numberValue").param(stringResult->name);
-        numberCall.close();
-        m_codeStream.addToLine(";");
-        m_codeStream.endLine();
-        m_codeStream.beginLine();
-
-        CppAssignment stringAssignment(m_codeStream, result);
-        m_codeStream.addToLine(stringResult->name);
-        stringAssignment.close();
-        m_codeStream.endLine();
-        m_codeStream.beginLine();
-        m_codeStream.addToLine("break;");
-        m_codeStream.endLine();
-        sw.addCase("ValueType::Bool");
-        m_codeStream.beginLine();
-
-        CppAssignment boolAssignment(m_codeStream, result);
-        m_codeStream.addToLine("const_cast<StringPtr *>(value_boolToStringPtr(" + source->name + ".boolValue))");
-        boolAssignment.close();
-        m_codeStream.endLine();
-        m_codeStream.beginLine();
-        m_codeStream.addToLine("break;");
-        m_codeStream.endLine();
-        sw.addCase("ValueType::String");
-        m_codeStream.beginLine();
-
-        CppAssignment identityAssignment(m_codeStream, result);
-        m_codeStream.addToLine(source->name + ".stringValue");
-        identityAssignment.close();
-        m_codeStream.endLine();
-        m_codeStream.beginLine();
-        m_codeStream.addToLine("break;");
-        m_codeStream.endLine();
+        emitCase(ValueType::String, string);
     }
 
     sw.addDefaultCase("");
@@ -351,6 +359,93 @@ const CppIdentifier *CppCodeGenerator::castValue(CppValue *value, Compiler::Stat
     sw.close();
 
     return result;
+}
+
+const CppNamedIdentifier *CppCodeGenerator::castStringValue(CppValue *value)
+{
+    const auto args = prepareCallArgs("string conversion", { castValue(value, Compiler::StaticType::String) });
+    return static_cast<const CppNamedIdentifier *>(args[0]);
+}
+
+const CppNamedIdentifier *CppCodeGenerator::createStringResult(CppValue *value)
+{
+    const auto *result = addStringAlloca();
+    if (value)
+        m_identifiers[value] = m_strings.back();
+    return result;
+}
+
+void CppCodeGenerator::visitValue(CppValue *value, const std::function<void(Compiler::StaticType, const CppExpression &)> &visitor)
+{
+    const auto type = value->type();
+    if (value->isConst() || value->isRawValue) {
+        // Numeric casts normally replace constant NaN with zero. Comparisons need the original value.
+        if (value->isConst() && type == Compiler::StaticType::Number && std::isnan(value->constValue().data().numberValue)) {
+            includeHeader(Header::Limits);
+            visitor(type, CppExpression::call("std::numeric_limits<double>::quiet_NaN"));
+        } else if (type == Compiler::StaticType::String)
+            visitor(type, expression(castStringValue(value)));
+        else
+            visitor(type, expression(castValue(value, type)));
+        return;
+    }
+
+    const auto *source = static_cast<const CppNamedIdentifier *>(castValue(value, Compiler::StaticType::Unknown));
+    const auto member = [](Compiler::StaticType type) {
+        switch (type) {
+            case Compiler::StaticType::Number:
+                return "numberValue";
+            case Compiler::StaticType::Bool:
+                return "boolValue";
+            case Compiler::StaticType::String:
+                return "stringValue";
+            default:
+                throw std::runtime_error("unsupported value type");
+        }
+    };
+    if (TypeUtils::isSingleType(type)) {
+        visitor(type, CppExpression::member(source, member(type)));
+        return;
+    }
+
+    const auto *valueType = createTemporary(CppIdentifier::Type::ValueType, "valueType", CppExpression::member(source, "type"));
+    CppSwitch sw(m_codeStream, valueType);
+    for (const auto fromType : { Compiler::StaticType::Number, Compiler::StaticType::Bool, Compiler::StaticType::String }) {
+        if ((type & fromType) != fromType)
+            continue;
+        const char *name = fromType == Compiler::StaticType::Number ? "Number" : fromType == Compiler::StaticType::Bool ? "Bool" : "String";
+        sw.addCase(std::string("ValueType::") + name);
+        visitor(fromType, CppExpression::member(source, member(fromType)));
+        m_codeStream.beginLine();
+        m_codeStream.addToLine("break;");
+        m_codeStream.endLine();
+    }
+    sw.addDefaultCase("");
+    m_codeStream.beginLine();
+    m_codeStream.addToLine("__builtin_unreachable();");
+    m_codeStream.endLine();
+    sw.close();
+}
+
+void CppCodeGenerator::emitIfElse(const CppExpression &condition, const std::function<void()> &ifTrue, const std::function<void()> &ifFalse)
+{
+    m_codeStream.beginLine();
+    m_codeStream.addToLine("if (");
+    condition.emit(m_codeStream);
+    m_codeStream.addToLine(") {");
+    m_codeStream.endLine();
+    m_codeStream.indent();
+    ifTrue();
+    m_codeStream.dedent();
+    m_codeStream.beginLine();
+    m_codeStream.addToLine("} else {");
+    m_codeStream.endLine();
+    m_codeStream.indent();
+    ifFalse();
+    m_codeStream.dedent();
+    m_codeStream.beginLine();
+    m_codeStream.addToLine("}");
+    m_codeStream.endLine();
 }
 
 const CppIdentifier *CppCodeGenerator::addPointerValue(CppValue *value, const CppObjectPointerDescriptor &descriptor)
@@ -393,10 +488,7 @@ void CppCodeGenerator::createCall(const std::string &name, CppIdentifier::Type r
     if (retType == CppIdentifier::Type::StringPtr) {
         // Strings are returned through an output parameter
         includeHeader(Header::ExecutionContext);
-        strRet = addStringAlloca();
-
-        if (retValue)
-            m_identifiers[retValue] = m_strings.back();
+        strRet = createStringResult(retValue);
     }
 
     const auto preparedArgs = prepareCallArgs(name, args);
@@ -440,18 +532,7 @@ void CppCodeGenerator::createCall(const std::string &name, const CppNamedIdentif
 
     for (const CppIdentifier *arg : args) {
         try {
-            if (arg->isConst())
-                call.param(toCppConstant(static_cast<const CppConstIdentifier *>(arg)->value));
-            else if (arg->isNamed()) {
-                const auto *named = static_cast<const CppNamedIdentifier *>(arg);
-
-                if (named->type == CppIdentifier::Type::ValueData)
-                    call.param("&" + named->name);
-                else
-                    call.param(named);
-            }
-            else
-                throw std::runtime_error("unsupported identifier when calling function: " + name);
+            call.param(toExpression(arg));
         } catch (std::exception &e) {
             throw std::runtime_error("error when creating call of function '" + name + "': " + e.what());
         }
@@ -505,7 +586,8 @@ std::vector<const CppIdentifier *> CppCodeGenerator::prepareCallArgs(const std::
     return preparedArgs;
 }
 
-void CppCodeGenerator::addFunctionDeclaration(const std::string &name, CppIdentifier::Type returnType, bool stringReturn, bool voidReturn, bool ctxArg, bool targetArg, const std::vector<const CppIdentifier *> &args)
+void CppCodeGenerator::
+    addFunctionDeclaration(const std::string &name, CppIdentifier::Type returnType, bool stringReturn, bool voidReturn, bool ctxArg, bool targetArg, const std::vector<const CppIdentifier *> &args)
 {
     // Test helper declarations are provided by their test support headers.
     if (name.rfind("test_", 0) == 0)
@@ -578,6 +660,66 @@ void CppCodeGenerator::addFunctionDeclaration(const std::string &name, CppIdenti
 const CppNamedIdentifier *CppCodeGenerator::getParam(FuncParam param)
 {
     return &m_funcParams.at(param);
+}
+
+CppExpression CppCodeGenerator::expression(const CppIdentifier *identifier)
+{
+    return CppExpression([this, identifier](CppCodeStream &out) { out.addToLine(toExpression(identifier)); });
+}
+
+CppExpression CppCodeGenerator::contextExpression()
+{
+    return expression(getParam(FuncParam::Context));
+}
+
+std::string CppCodeGenerator::toExpression(const CppIdentifier *identifier)
+{
+    if (identifier->isConst())
+        return toCppConstant(static_cast<const CppConstIdentifier *>(identifier)->value);
+
+    if (!identifier->isNamed())
+        throw std::runtime_error("unsupported identifier in expression");
+
+    const auto *named = static_cast<const CppNamedIdentifier *>(identifier);
+
+    if (named->type == CppIdentifier::Type::ValueData)
+        return "&" + named->name;
+
+    return named->name;
+}
+
+void CppCodeGenerator::emitStatement(const CppExpression &expression)
+{
+    m_codeStream.beginLine();
+    expression.emit(m_codeStream);
+    m_codeStream.addToLine(";");
+    m_codeStream.endLine();
+}
+
+void CppCodeGenerator::emitAssignment(const CppExpression &dst, const CppExpression &expression)
+{
+    m_codeStream.beginLine();
+    CppAssignment assignment(m_codeStream, dst);
+    expression.emit(m_codeStream);
+    assignment.close();
+    m_codeStream.endLine();
+}
+
+void CppCodeGenerator::emitAssignment(const CppNamedIdentifier *dst, const CppExpression &expression)
+{
+    m_codeStream.beginLine();
+
+    CppAssignment assignment(m_codeStream, dst);
+    expression.emit(m_codeStream);
+    assignment.close();
+    m_codeStream.endLine();
+}
+
+const CppNamedIdentifier *CppCodeGenerator::createTemporary(CppIdentifier::Type type, const std::string &name, const CppExpression &expression)
+{
+    const CppNamedIdentifier *identifier = createNamedIdentifier(type, name, true);
+    emitAssignment(identifier, expression);
+    return identifier;
 }
 
 const CppIdentifier *CppCodeGenerator::getIdentifier(CppValue *value)
@@ -714,6 +856,13 @@ const CppNamedIdentifier *CppCodeGenerator::castRawValue(CppValue *value, Compil
         return source;
 
     const CppNamedIdentifier *result = createNamedIdentifier(m_valueTypeMap.at(targetType), "castRawValue", true);
+    if (targetType == Compiler::StaticType::Bool && value->type() == Compiler::StaticType::Number) {
+        includeHeader(Header::Cmath);
+        const auto number = expression(source);
+        emitAssignment(result, CppExpression::binary(CppExpression::binary(number, "!=", "0.0"), "&&", CppExpression::unary("!", CppExpression::call("std::isnan", { number }))));
+        return result;
+    }
+
     std::string expression;
 
     includeHeader(Header::ValueFunctions);
@@ -721,7 +870,7 @@ const CppNamedIdentifier *CppCodeGenerator::castRawValue(CppValue *value, Compil
     if (targetType == Compiler::StaticType::Number) {
         expression = value->type() == Compiler::StaticType::Bool ? "static_cast<double>(" + source->name + ")" : "value_stringToDouble(" + source->name + ")";
     } else if (targetType == Compiler::StaticType::Bool) {
-        expression = value->type() == Compiler::StaticType::Number ? "(" + source->name + " != 0.0)" : "value_stringToBool(" + source->name + ")";
+        expression = "value_stringToBool(" + source->name + ")";
     } else if (targetType == Compiler::StaticType::String) {
         if (value->type() == Compiler::StaticType::Number) {
             const CppNamedIdentifier *string = addStringAlloca();

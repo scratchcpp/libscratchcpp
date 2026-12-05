@@ -22,7 +22,9 @@ target_sources(scratchcpp
     cppconstidentifier.h
     cppnamedidentifier.h
     cppownedvalue.h
+    cppfunctions.h
     cppassignment.h
+    cppexpression.h
     cppfunctioncall.h
     cppswitch.h
 )

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "instructiongroup.h"
+#include "../cppexpression.h"
 
 namespace libscratchcpp::cppins
 {
@@ -18,6 +19,8 @@ class Logic : public InstructionGroup
         CppInstruction *buildAnd(CppInstruction *ins);
         CppInstruction *buildOr(CppInstruction *ins);
         CppInstruction *buildNot(CppInstruction *ins);
+        CppInstruction *buildBinaryOp(CppInstruction *ins, const std::string &op);
+        void assignResult(CppInstruction *ins, const CppExpression &expression);
 };
 
 } // namespace libscratchcpp::cppins

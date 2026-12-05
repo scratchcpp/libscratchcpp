@@ -2,6 +2,8 @@
 
 #include <gtest/gtest.h>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <memory>
 #include <vector>
 
@@ -149,4 +151,123 @@ TEST(CppCodeSaverTest, WritesOnePairOfFilesPerScriptInTargetDirectories)
     EXPECT_TRUE(std::filesystem::exists(destination / "src/sprites/sprite1" / (sprite1FileName + ".h")));
 
     std::filesystem::remove_all(destination);
+}
+
+TEST(CppCodeGeneratorTest, RandomIntRuntimeOperandsIncludeCmath)
+{
+    CppCompilerContext context(nullptr, nullptr);
+    auto builder = CodeBuilderFactory::instance()->create(&context, nullptr, Compiler::CodeType::Reporter);
+    auto *from = builder->addFunctionCall("test_from", Compiler::StaticType::Number, {}, {});
+    auto *to = builder->addFunctionCall("test_to", Compiler::StaticType::Number, {}, {});
+    builder->createRandomInt(from, to);
+    builder->build();
+
+    const auto destination = std::filesystem::temp_directory_path() / "libscratchcpp-random-int-header-test";
+    std::filesystem::remove_all(destination);
+    builder->save(destination.string());
+    std::string source;
+    for (const auto &file : std::filesystem::directory_iterator(destination / "src/stage")) {
+        if (file.path().extension() == ".cpp") {
+            std::ifstream input(file.path());
+            source.assign(std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>());
+        }
+    }
+    std::filesystem::remove_all(destination);
+    EXPECT_NE(source.find("#include <cmath>"), std::string::npos) << source;
+    EXPECT_NE(source.find("std::isnan(ret0)"), std::string::npos) << source;
+    EXPECT_NE(source.find("value_randomInt(ctx,"), std::string::npos) << source;
+}
+
+TEST(CppExpressionTest, NestedCallsAndConditionalsPreserveGrouping)
+{
+    CppCodeStream stream;
+    const auto sum = CppExpression::binary("a", "+", "b");
+    const auto choice = CppExpression::conditional("condition", sum, "fallback");
+    CppExpression::call("outer", { CppExpression::call("inner", { choice }), "last" }).emit(stream);
+    EXPECT_EQ(stream.code(), "outer(inner((condition ? (a + b) : fallback)), last)");
+}
+
+TEST(CppExpressionTest, UnaryExpressionPreservesGrouping)
+{
+    CppCodeStream stream;
+    const auto condition = CppExpression::binary("a", "||", "b");
+    CppExpression::binary(CppExpression::unary("!", condition), "&&", "c").emit(stream);
+    EXPECT_EQ(stream.code(), "((!((a || b))) && c)");
+}
+
+TEST(CppCodeGeneratorTest, BoxedConversionsOnlyEmitPossibleStaticTypes)
+{
+    const std::vector<Compiler::StaticType> sourceTypes = {
+        Compiler::StaticType::Number,
+        Compiler::StaticType::Bool,
+        Compiler::StaticType::String,
+        Compiler::StaticType::Number | Compiler::StaticType::Bool,
+        Compiler::StaticType::Number | Compiler::StaticType::String,
+        Compiler::StaticType::Bool | Compiler::StaticType::String,
+        Compiler::StaticType::Unknown
+    };
+    for (const auto sourceType : sourceTypes) {
+        for (const auto targetType : { Compiler::StaticType::Number, Compiler::StaticType::Bool, Compiler::StaticType::String }) {
+            SCOPED_TRACE(static_cast<int>(sourceType));
+            SCOPED_TRACE(static_cast<int>(targetType));
+            CppCodeGenerator codeGen;
+            CppValue value(sourceType);
+            codeGen.createCall("test_boxed_value", CppIdentifier::Type::ValueData, &value, false, false, {});
+            codeGen.castValue(&value, targetType);
+            const auto source = codeGen.finalize();
+
+            EXPECT_NE(source.find("switch ("), std::string::npos) << source;
+            EXPECT_EQ(source.find("value_toBool("), std::string::npos) << source;
+            EXPECT_EQ(source.find("case ValueType::Number:") != std::string::npos,
+                (sourceType & Compiler::StaticType::Number) == Compiler::StaticType::Number) << source;
+            EXPECT_EQ(source.find("case ValueType::Bool:") != std::string::npos,
+                (sourceType & Compiler::StaticType::Bool) == Compiler::StaticType::Bool) << source;
+            EXPECT_EQ(source.find("case ValueType::String:") != std::string::npos,
+                (sourceType & Compiler::StaticType::String) == Compiler::StaticType::String) << source;
+            if (targetType == Compiler::StaticType::Bool && (sourceType & Compiler::StaticType::Number) == Compiler::StaticType::Number)
+                EXPECT_NE(source.find("std::isnan("), std::string::npos) << source;
+        }
+    }
+}
+
+TEST(CppExpressionTest, MemberAndSubscriptExpressionsPreserveAccess)
+{
+    CppNamedIdentifier string(CppIdentifier::Type::StringPtr, "text");
+    CppNamedIdentifier value(CppIdentifier::Type::ValueData, "value");
+    CppCodeStream pointerStream;
+    CppExpression::subscript(CppExpression::member(&string, "data"), CppExpression::binary("i", "+", "1")).emit(pointerStream);
+    EXPECT_EQ(pointerStream.code(), "(text->data)[(i + 1)]");
+
+    CppCodeStream valueStream;
+    CppExpression::member(&value, "numberValue").emit(valueStream);
+    EXPECT_EQ(valueStream.code(), "value.numberValue");
+}
+
+TEST(CppCodeGeneratorTest, BoxedValueVisitorOnlyEmitsPossibleTypes)
+{
+    const auto number = Compiler::StaticType::Number;
+    const auto boolean = Compiler::StaticType::Bool;
+    const auto string = Compiler::StaticType::String;
+    for (const auto type : { number, boolean, string, number | boolean, number | string, boolean | string, Compiler::StaticType::Unknown }) {
+        SCOPED_TRACE(static_cast<int>(type));
+        CppCodeGenerator codeGen;
+        CppValue value(type);
+        codeGen.createCall("test_boxed_value", CppIdentifier::Type::ValueData, &value, false, false, {});
+        Compiler::StaticType visited = Compiler::StaticType::Void;
+        codeGen.visitValue(&value, [&](Compiler::StaticType from, const CppExpression &expression) {
+            visited |= from;
+            CppCodeStream stream;
+            expression.emit(stream);
+            EXPECT_NE(stream.code().find("ret0."), std::string::npos);
+        });
+        EXPECT_EQ(visited, type);
+        const auto source = codeGen.finalize();
+        if (type == number || type == boolean || type == string)
+            EXPECT_EQ(source.find("switch ("), std::string::npos) << source;
+        else {
+            EXPECT_EQ(source.find("case ValueType::Number:") != std::string::npos, (type & number) == number) << source;
+            EXPECT_EQ(source.find("case ValueType::Bool:") != std::string::npos, (type & boolean) == boolean) << source;
+            EXPECT_EQ(source.find("case ValueType::String:") != std::string::npos, (type & string) == string) << source;
+        }
+    }
 }
