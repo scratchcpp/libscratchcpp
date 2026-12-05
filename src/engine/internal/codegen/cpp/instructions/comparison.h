@@ -3,10 +3,16 @@
 #pragma once
 
 #include "instructiongroup.h"
+#include "../cppexpression.h"
 
 #include <string>
 
-namespace libscratchcpp::cppins
+namespace libscratchcpp
+{
+
+class CppValue;
+
+namespace cppins
 {
 
 class Comparison : public InstructionGroup
@@ -17,6 +23,16 @@ class Comparison : public InstructionGroup
         ProcessResult process(CppInstruction *ins) override;
 
     private:
+        struct NumericOperand
+        {
+                CppExpression number;
+                CppExpression valid;
+        };
+
+        CppInstruction *buildComparison(CppInstruction *ins, const std::string &op);
+        NumericOperand getNumericOperand(CppValue *value);
+        void assignResult(CppInstruction *ins, const CppExpression &expression);
+
         CppInstruction *buildCmpEQ(CppInstruction *ins);
         CppInstruction *buildCmpGT(CppInstruction *ins);
         CppInstruction *buildCmpLT(CppInstruction *ins);
@@ -25,4 +41,6 @@ class Comparison : public InstructionGroup
         CppInstruction *buildStringComparison(CppInstruction *ins, const std::string &function);
 };
 
-} // namespace libscratchcpp::cppins
+} // namespace cppins
+
+} // namespace libscratchcpp

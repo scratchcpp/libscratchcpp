@@ -5,6 +5,7 @@
 #include <scratchcpp/compiler.h>
 #include <test_export.h>
 #include <unordered_map>
+#include <functional>
 #include <sstream>
 
 #include "cppnamedidentifier.h"
@@ -46,6 +47,9 @@ class LIBSCRATCHCPP_TEST_EXPORT CppCodeGenerator
 
         const CppNamedIdentifier *castStringValue(CppValue *value);
         const CppNamedIdentifier *createStringResult(CppValue *value);
+
+        void visitValue(CppValue *value, const std::function<void(Compiler::StaticType, const CppExpression &)> &visitor);
+        void emitIfElse(const CppExpression &condition, const std::function<void()> &ifTrue, const std::function<void()> &ifFalse);
 
         void setCodeType(Compiler::CodeType codeType, CppValue *returnValue = nullptr);
         void setGeneratedName(const std::string &className, const std::string &fileName);

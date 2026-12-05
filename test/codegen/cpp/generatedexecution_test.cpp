@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include <gtest/gtest.h>
+#include <cmath>
 #include <limits>
 #include <scratchcpp/compilerconstant.h>
 #include <scratchcpp/executablecode.h>
@@ -291,4 +292,65 @@ TEST_F(GeneratedCppExecutionTest, StringLengthAndCharUseUtf16CodeUnits)
     ValueData result = code->runReporter(ctx.get());
     EXPECT_EQ(value_toDouble(&result), 4.0);
     value_free(&result);
+}
+
+TEST_F(GeneratedCppExecutionTest, ComparisonsPreserveNumericAndStringSemantics)
+{
+    const double inf = std::numeric_limits<double>::infinity();
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const std::vector<std::pair<Value, Value>> cases = {
+        { 1, 2 }, { inf, inf }, { -inf, inf }, { nan, nan }, { nan, 0 }, { nan, true }, { nan, "NaN" },
+        { 2, "02" }, { "02", "2" }, { "", "0" }, { "", 0 }, { " ", 0 }, { "10", "2" },
+        { "abc", "ABC" }, { true, "true" }, { false, "false" }, { "ábč", "ÁBČ" }, { " 12.5 ", 12.5 }
+    };
+    for (int representation = 0; representation < 3; ++representation) {
+        for (const auto &[lhs, rhs] : cases) {
+            for (int op = 0; op < 3; ++op) {
+                auto *builder = m_utils.createPredicateBuilder(nullptr);
+                const auto input = [&](const Value &value) -> CompilerValue * {
+                    const auto type = value.type() == ValueType::Number ? Compiler::StaticType::Number : value.type() == ValueType::Bool ? Compiler::StaticType::Bool : Compiler::StaticType::String;
+                    CompilerValue *raw;
+                    if (value.type() == ValueType::Number && std::isnan(value.data().numberValue))
+                        raw = builder->createDiv(builder->addConstValue(0), builder->addConstValue(0));
+                    else {
+                        const char *function = type == Compiler::StaticType::Number ? "test_const_number" : type == Compiler::StaticType::Bool ? "test_const_bool" : "test_const_string";
+                        raw = builder->addFunctionCall(function, type, { type }, { builder->addConstValue(value) });
+                    }
+                    if (representation == 0)
+                        return raw;
+                    const auto types =
+                        representation == 1 ? Compiler::StaticType::Unknown : type | (type == Compiler::StaticType::String ? Compiler::StaticType::Number : Compiler::StaticType::String);
+                    return builder->addFunctionCall("test_const_unknown", types, { Compiler::StaticType::Unknown }, { raw });
+                };
+                auto *a = input(lhs);
+                auto *b = input(rhs);
+                if (op == 0)
+                    builder->createCmpEQ(a, b);
+                else if (op == 1)
+                    builder->createCmpGT(a, b);
+                else
+                    builder->createCmpLT(a, b);
+                auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+                continue;
+#endif
+                auto ctx = createContext(code);
+                const bool expected = op == 0 ? lhs == rhs : op == 1 ? lhs > rhs : lhs < rhs;
+                EXPECT_EQ(code->runPredicate(ctx.get()), expected) << "representation: " << representation << ", operator: " << op << ", lhs: " << lhs.toString() << ", rhs: " << rhs.toString();
+            }
+        }
+    }
+}
+
+TEST_F(GeneratedCppExecutionTest, ComparisonPreservesConstantNaN)
+{
+    auto *builder = m_utils.createPredicateBuilder(nullptr);
+    auto *zero = builder->addFunctionCall("test_const_number", Compiler::StaticType::Number, { Compiler::StaticType::Number }, { builder->addConstValue(0) });
+    builder->createCmpGT(builder->addConstValue(std::numeric_limits<double>::quiet_NaN()), zero);
+    auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    auto ctx = createContext(code);
+    EXPECT_TRUE(code->runPredicate(ctx.get()));
 }

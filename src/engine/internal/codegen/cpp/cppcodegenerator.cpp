@@ -375,6 +375,79 @@ const CppNamedIdentifier *CppCodeGenerator::createStringResult(CppValue *value)
     return result;
 }
 
+void CppCodeGenerator::visitValue(CppValue *value, const std::function<void(Compiler::StaticType, const CppExpression &)> &visitor)
+{
+    const auto type = value->type();
+    if (value->isConst() || value->isRawValue) {
+        // Numeric casts normally replace constant NaN with zero. Comparisons need the original value.
+        if (value->isConst() && type == Compiler::StaticType::Number && std::isnan(value->constValue().data().numberValue)) {
+            includeHeader(Header::Limits);
+            visitor(type, CppExpression::call("std::numeric_limits<double>::quiet_NaN"));
+        } else if (type == Compiler::StaticType::String)
+            visitor(type, expression(castStringValue(value)));
+        else
+            visitor(type, expression(castValue(value, type)));
+        return;
+    }
+
+    const auto *source = static_cast<const CppNamedIdentifier *>(castValue(value, Compiler::StaticType::Unknown));
+    const auto member = [](Compiler::StaticType type) {
+        switch (type) {
+            case Compiler::StaticType::Number:
+                return "numberValue";
+            case Compiler::StaticType::Bool:
+                return "boolValue";
+            case Compiler::StaticType::String:
+                return "stringValue";
+            default:
+                throw std::runtime_error("unsupported value type");
+        }
+    };
+    if (TypeUtils::isSingleType(type)) {
+        visitor(type, CppExpression::member(source, member(type)));
+        return;
+    }
+
+    const auto *valueType = createTemporary(CppIdentifier::Type::ValueType, "valueType", CppExpression::member(source, "type"));
+    CppSwitch sw(m_codeStream, valueType);
+    for (const auto fromType : { Compiler::StaticType::Number, Compiler::StaticType::Bool, Compiler::StaticType::String }) {
+        if ((type & fromType) != fromType)
+            continue;
+        const char *name = fromType == Compiler::StaticType::Number ? "Number" : fromType == Compiler::StaticType::Bool ? "Bool" : "String";
+        sw.addCase(std::string("ValueType::") + name);
+        visitor(fromType, CppExpression::member(source, member(fromType)));
+        m_codeStream.beginLine();
+        m_codeStream.addToLine("break;");
+        m_codeStream.endLine();
+    }
+    sw.addDefaultCase("");
+    m_codeStream.beginLine();
+    m_codeStream.addToLine("__builtin_unreachable();");
+    m_codeStream.endLine();
+    sw.close();
+}
+
+void CppCodeGenerator::emitIfElse(const CppExpression &condition, const std::function<void()> &ifTrue, const std::function<void()> &ifFalse)
+{
+    m_codeStream.beginLine();
+    m_codeStream.addToLine("if (");
+    condition.emit(m_codeStream);
+    m_codeStream.addToLine(") {");
+    m_codeStream.endLine();
+    m_codeStream.indent();
+    ifTrue();
+    m_codeStream.dedent();
+    m_codeStream.beginLine();
+    m_codeStream.addToLine("} else {");
+    m_codeStream.endLine();
+    m_codeStream.indent();
+    ifFalse();
+    m_codeStream.dedent();
+    m_codeStream.beginLine();
+    m_codeStream.addToLine("}");
+    m_codeStream.endLine();
+}
+
 const CppIdentifier *CppCodeGenerator::addPointerValue(CppValue *value, const CppObjectPointerDescriptor &descriptor)
 {
     auto it = m_identifiers.find(value);

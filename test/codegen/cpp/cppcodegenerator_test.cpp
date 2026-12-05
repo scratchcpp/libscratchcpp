@@ -242,3 +242,32 @@ TEST(CppExpressionTest, MemberAndSubscriptExpressionsPreserveAccess)
     CppExpression::member(&value, "numberValue").emit(valueStream);
     EXPECT_EQ(valueStream.code(), "value.numberValue");
 }
+
+TEST(CppCodeGeneratorTest, BoxedValueVisitorOnlyEmitsPossibleTypes)
+{
+    const auto number = Compiler::StaticType::Number;
+    const auto boolean = Compiler::StaticType::Bool;
+    const auto string = Compiler::StaticType::String;
+    for (const auto type : { number, boolean, string, number | boolean, number | string, boolean | string, Compiler::StaticType::Unknown }) {
+        SCOPED_TRACE(static_cast<int>(type));
+        CppCodeGenerator codeGen;
+        CppValue value(type);
+        codeGen.createCall("test_boxed_value", CppIdentifier::Type::ValueData, &value, false, false, {});
+        Compiler::StaticType visited = Compiler::StaticType::Void;
+        codeGen.visitValue(&value, [&](Compiler::StaticType from, const CppExpression &expression) {
+            visited |= from;
+            CppCodeStream stream;
+            expression.emit(stream);
+            EXPECT_NE(stream.code().find("ret0."), std::string::npos);
+        });
+        EXPECT_EQ(visited, type);
+        const auto source = codeGen.finalize();
+        if (type == number || type == boolean || type == string)
+            EXPECT_EQ(source.find("switch ("), std::string::npos) << source;
+        else {
+            EXPECT_EQ(source.find("case ValueType::Number:") != std::string::npos, (type & number) == number) << source;
+            EXPECT_EQ(source.find("case ValueType::Bool:") != std::string::npos, (type & boolean) == boolean) << source;
+            EXPECT_EQ(source.find("case ValueType::String:") != std::string::npos, (type & string) == string) << source;
+        }
+    }
+}
