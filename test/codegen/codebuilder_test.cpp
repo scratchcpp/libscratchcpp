@@ -2535,7 +2535,7 @@ TEST_F(CodeBuilderTest, RepeatLoop)
     v = m_utils.callConstFuncForType(ValueType::Number, v);
     builder->beginRepeatLoop(v);
     CompilerValue *index = builder->addLoopIndex();
-    builder->addTargetFunctionCall("test_print_number", Compiler::StaticType::Void, { Compiler::StaticType::Number }, { index });
+    builder->addFunctionCall("test_print_number", Compiler::StaticType::Void, { Compiler::StaticType::Number }, { index });
     builder->endLoop();
 
     // Nested
@@ -2561,7 +2561,7 @@ TEST_F(CodeBuilderTest, RepeatLoop)
         builder->beginRepeatLoop(v);
         {
             index = builder->addLoopIndex();
-            builder->addTargetFunctionCall("test_print_number", Compiler::StaticType::Void, { Compiler::StaticType::Number }, { index });
+            builder->addFunctionCall("test_print_number", Compiler::StaticType::Void, { Compiler::StaticType::Number }, { index });
         }
         builder->endLoop();
     }
