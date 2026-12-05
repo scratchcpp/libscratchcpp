@@ -229,3 +229,16 @@ TEST(CppCodeGeneratorTest, BoxedConversionsOnlyEmitPossibleStaticTypes)
         }
     }
 }
+
+TEST(CppExpressionTest, MemberAndSubscriptExpressionsPreserveAccess)
+{
+    CppNamedIdentifier string(CppIdentifier::Type::StringPtr, "text");
+    CppNamedIdentifier value(CppIdentifier::Type::ValueData, "value");
+    CppCodeStream pointerStream;
+    CppExpression::subscript(CppExpression::member(&string, "data"), CppExpression::binary("i", "+", "1")).emit(pointerStream);
+    EXPECT_EQ(pointerStream.code(), "(text->data)[(i + 1)]");
+
+    CppCodeStream valueStream;
+    CppExpression::member(&value, "numberValue").emit(valueStream);
+    EXPECT_EQ(valueStream.code(), "value.numberValue");
+}

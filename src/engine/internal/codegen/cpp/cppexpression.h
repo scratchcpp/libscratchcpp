@@ -41,6 +41,29 @@ class CppExpression
             });
         }
 
+        static CppExpression member(const CppNamedIdentifier *object, std::string name)
+        {
+            if (!object->isMemberAccessible())
+                throw std::runtime_error("cannot access member of '" + object->name + "'");
+
+            return CppExpression([object, name = std::move(name)](CppCodeStream &out) {
+                out.addToLine(object->name);
+                out.addToLine(object->isPointer() ? "->" : ".");
+                out.addToLine(name);
+            });
+        }
+
+        static CppExpression subscript(CppExpression array, CppExpression index)
+        {
+            return CppExpression([array = std::move(array), index = std::move(index)](CppCodeStream &out) {
+                out.addToLine("(");
+                array.emit(out);
+                out.addToLine(")[");
+                index.emit(out);
+                out.addToLine("]");
+            });
+        }
+
         static CppExpression unary(std::string op, CppExpression operand)
         {
             return CppExpression([op = std::move(op), operand = std::move(operand)](CppCodeStream &out) {

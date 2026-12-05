@@ -4,6 +4,7 @@
 
 #include "cppnamedidentifier.h"
 #include "cppcodestream.h"
+#include "cppexpression.h"
 
 namespace libscratchcpp
 {
@@ -32,6 +33,13 @@ class CppAssignment
             m_out.addToLine(dstObj->name);
             m_out.addToLine(".");
             m_out.addToLine(dstMember);
+            m_out.addToLine(" = ");
+        }
+
+        CppAssignment(CppCodeStream &out, const CppExpression &destination) :
+            m_out(out)
+        {
+            destination.emit(m_out);
             m_out.addToLine(" = ");
         }
 

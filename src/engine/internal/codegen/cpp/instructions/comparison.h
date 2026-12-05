@@ -4,6 +4,8 @@
 
 #include "instructiongroup.h"
 
+#include <string>
+
 namespace libscratchcpp::cppins
 {
 
@@ -20,6 +22,7 @@ class Comparison : public InstructionGroup
         CppInstruction *buildCmpLT(CppInstruction *ins);
         CppInstruction *buildStrCmpEQCS(CppInstruction *ins);
         CppInstruction *buildStrCmpEQCI(CppInstruction *ins);
+        CppInstruction *buildStringComparison(CppInstruction *ins, const std::string &function);
 };
 
 } // namespace libscratchcpp::cppins

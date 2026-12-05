@@ -24,8 +24,10 @@ const std::unordered_map<Compiler::StaticType, CppIdentifier::Type> CppCodeGener
 const std::unordered_map<CppCodeGenerator::Header, std::string> CppCodeGenerator::m_headers = {
     { Header::Limits, "<limits>" },
     { Header::Cmath, "<cmath>" },
+    { Header::Cstring, "<cstring>" },
     { Header::Value, "<scratchcpp/value.h>" },
     { Header::StringPtr, "<scratchcpp/stringptr.h>" },
+    { Header::StringFunctions, "<scratchcpp/string_functions.h>" },
     { Header::ValueData, "<scratchcpp/valuedata.h>" },
     { Header::ValueFunctions, "<scratchcpp/value_functions.h>" },
     { Header::Functions, "\"cppfunctions.h\"" },
@@ -359,6 +361,20 @@ const CppIdentifier *CppCodeGenerator::castValue(CppValue *value, Compiler::Stat
     return result;
 }
 
+const CppNamedIdentifier *CppCodeGenerator::castStringValue(CppValue *value)
+{
+    const auto args = prepareCallArgs("string conversion", { castValue(value, Compiler::StaticType::String) });
+    return static_cast<const CppNamedIdentifier *>(args[0]);
+}
+
+const CppNamedIdentifier *CppCodeGenerator::createStringResult(CppValue *value)
+{
+    const auto *result = addStringAlloca();
+    if (value)
+        m_identifiers[value] = m_strings.back();
+    return result;
+}
+
 const CppIdentifier *CppCodeGenerator::addPointerValue(CppValue *value, const CppObjectPointerDescriptor &descriptor)
 {
     auto it = m_identifiers.find(value);
@@ -399,10 +415,7 @@ void CppCodeGenerator::createCall(const std::string &name, CppIdentifier::Type r
     if (retType == CppIdentifier::Type::StringPtr) {
         // Strings are returned through an output parameter
         includeHeader(Header::ExecutionContext);
-        strRet = addStringAlloca();
-
-        if (retValue)
-            m_identifiers[retValue] = m_strings.back();
+        strRet = createStringResult(retValue);
     }
 
     const auto preparedArgs = prepareCallArgs(name, args);
@@ -600,6 +613,23 @@ std::string CppCodeGenerator::toExpression(const CppIdentifier *identifier)
         return "&" + named->name;
 
     return named->name;
+}
+
+void CppCodeGenerator::emitStatement(const CppExpression &expression)
+{
+    m_codeStream.beginLine();
+    expression.emit(m_codeStream);
+    m_codeStream.addToLine(";");
+    m_codeStream.endLine();
+}
+
+void CppCodeGenerator::emitAssignment(const CppExpression &dst, const CppExpression &expression)
+{
+    m_codeStream.beginLine();
+    CppAssignment assignment(m_codeStream, dst);
+    expression.emit(m_codeStream);
+    assignment.close();
+    m_codeStream.endLine();
 }
 
 void CppCodeGenerator::emitAssignment(const CppNamedIdentifier *dst, const CppExpression &expression)

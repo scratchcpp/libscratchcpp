@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include <gtest/gtest.h>
+#include <limits>
 #include <scratchcpp/compilerconstant.h>
 #include <scratchcpp/executablecode.h>
 #include <scratchcpp/executioncontext.h>
@@ -196,4 +197,98 @@ TEST_F(GeneratedCppExecutionTest, RuntimeNaNIsFalseInLogic)
         auto ctx = createContext(code);
         EXPECT_TRUE(code->runPredicate(ctx.get())) << "boxed: " << boxed;
     }
+}
+
+TEST_F(GeneratedCppExecutionTest, StringOperationsComposeWithConversions)
+{
+    auto *builder = m_utils.createPredicateBuilder(nullptr);
+    auto *number = builder->addFunctionCall("test_const_number", Compiler::StaticType::Number, { Compiler::StaticType::Number }, { builder->addConstValue(12.5) });
+    auto *boolean = builder->addFunctionCall("test_const_bool", Compiler::StaticType::Bool, { Compiler::StaticType::Bool }, { builder->addConstValue(true) });
+    auto *joined = builder->createStringConcat(number, boolean);
+    auto *letter = builder->addStringChar(joined, builder->addConstValue(4));
+    auto *length = builder->addStringLength(joined);
+    auto *letterMatches = builder->createStrCmpEQ(letter, builder->addConstValue("T"), false);
+    auto *lengthMatches = builder->createStrCmpEQ(length, builder->addConstValue("8"), true);
+    builder->createAnd(letterMatches, lengthMatches);
+    auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    auto ctx = createContext(code);
+    EXPECT_TRUE(code->runPredicate(ctx.get()));
+}
+
+TEST_F(GeneratedCppExecutionTest, StringCharChecksRuntimeIndices)
+{
+    const std::vector<std::pair<double, std::string>> cases = {
+        { -2.0, "" },
+        { -0.5, "a" },
+        { 0.0, "a" },
+        { 1.9, "b" },
+        { 2.0, "c" },
+        { 3.0, "" },
+        { 1e100, "" },
+        { std::numeric_limits<double>::infinity(), "" },
+        { -std::numeric_limits<double>::infinity(), "" }
+    };
+    for (const auto &[index, expected] : cases) {
+        auto *builder = m_utils.createReporterBuilder(nullptr);
+        auto *position = builder->addFunctionCall("test_const_number", Compiler::StaticType::Number, { Compiler::StaticType::Number }, { builder->addConstValue(index) });
+        builder->addStringChar(builder->addConstValue("abc"), position);
+        auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+        continue;
+#endif
+        auto ctx = createContext(code);
+        ValueData result = code->runReporter(ctx.get());
+        EXPECT_EQ(Value(result).toString(), expected) << "index: " << index;
+        value_free(&result);
+    }
+}
+
+TEST_F(GeneratedCppExecutionTest, StringConcatOwnsUtf16ReporterResults)
+{
+    auto *builder = m_utils.createReporterBuilder(nullptr);
+    auto *joined = builder->createStringConcat(builder->addConstValue("A😀"), builder->addConstValue("áb"));
+    builder->createStringConcat(joined, builder->addConstValue(""));
+    auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    auto ctx = createContext(code);
+    ValueData first = code->runReporter(ctx.get());
+    ValueData second = code->runReporter(ctx.get());
+    EXPECT_EQ(Value(first).toUtf16(), u"A😀áb");
+    EXPECT_EQ(Value(second).toUtf16(), u"A😀áb");
+    value_free(&second);
+    EXPECT_EQ(Value(first).toUtf16(), u"A😀áb");
+    value_free(&first);
+}
+
+TEST_F(GeneratedCppExecutionTest, StringLengthAndCharUseUtf16CodeUnits)
+{
+    const std::u16string text = u"A😀B";
+    for (size_t i = 0; i < text.size(); ++i) {
+        auto *builder = m_utils.createReporterBuilder(nullptr);
+        auto *joined = builder->createStringConcat(builder->addConstValue("A😀"), builder->addConstValue("B"));
+        builder->addStringChar(joined, builder->addConstValue(static_cast<double>(i)));
+        auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+        continue;
+#endif
+        auto ctx = createContext(code);
+        ValueData result = code->runReporter(ctx.get());
+        EXPECT_EQ(Value(result).toUtf16(), text.substr(i, 1));
+        value_free(&result);
+    }
+    auto *builder = m_utils.createReporterBuilder(nullptr);
+    builder->addStringLength(builder->addConstValue("A😀B"));
+    auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    auto ctx = createContext(code);
+    ValueData result = code->runReporter(ctx.get());
+    EXPECT_EQ(value_toDouble(&result), 4.0);
+    value_free(&result);
 }

@@ -2,6 +2,7 @@
 
 #include "comparison.h"
 #include "../cppinstruction.h"
+#include "../cppcodegenerator.h"
 
 using namespace libscratchcpp;
 using namespace libscratchcpp::cppins;
@@ -56,10 +57,22 @@ CppInstruction *Comparison::buildCmpLT(CppInstruction *ins)
 
 CppInstruction *Comparison::buildStrCmpEQCS(CppInstruction *ins)
 {
-    return ins->getNext();
+    return buildStringComparison(ins, "strings_equal_case_sensitive");
 }
 
 CppInstruction *Comparison::buildStrCmpEQCI(CppInstruction *ins)
 {
+    return buildStringComparison(ins, "strings_equal_case_insensitive");
+}
+
+CppInstruction *Comparison::buildStringComparison(CppInstruction *ins, const std::string &function)
+{
+    assert(ins->args.size() == 2);
+    const auto &args = ins->getArgs();
+    const auto *lhs = m_codeGen.castStringValue(args[0].second);
+    const auto *rhs = m_codeGen.castStringValue(args[1].second);
+    const auto *result = m_codeGen.getNamedIdentifier(ins->getFunctionReturnReg(), CppIdentifier::Type::Bool, "ret", true);
+    m_codeGen.includeHeader(CppCodeGenerator::Header::StringFunctions);
+    m_codeGen.emitAssignment(result, CppExpression::call(function, { m_codeGen.expression(lhs), m_codeGen.expression(rhs) }));
     return ins->getNext();
 }

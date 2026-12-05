@@ -25,8 +25,10 @@ class LIBSCRATCHCPP_TEST_EXPORT CppCodeGenerator
         {
             Limits,
             Cmath,
+            Cstring,
             Value,
             StringPtr,
+            StringFunctions,
             ValueData,
             ValueFunctions,
             Functions,
@@ -41,6 +43,9 @@ class LIBSCRATCHCPP_TEST_EXPORT CppCodeGenerator
         CppIdentifier::Type getType(Compiler::StaticType type) const;
 
         const CppIdentifier *castValue(CppValue *value, Compiler::StaticType targetType);
+
+        const CppNamedIdentifier *castStringValue(CppValue *value);
+        const CppNamedIdentifier *createStringResult(CppValue *value);
 
         void setCodeType(Compiler::CodeType codeType, CppValue *returnValue = nullptr);
         void setGeneratedName(const std::string &className, const std::string &fileName);
@@ -58,7 +63,9 @@ class LIBSCRATCHCPP_TEST_EXPORT CppCodeGenerator
 
         CppExpression expression(const CppIdentifier *identifier);
         CppExpression contextExpression();
+        void emitStatement(const CppExpression &expression);
         void emitAssignment(const CppNamedIdentifier *dst, const CppExpression &expression);
+        void emitAssignment(const CppExpression &dst, const CppExpression &expression);
         const CppNamedIdentifier *createTemporary(CppIdentifier::Type type, const std::string &name, const CppExpression &expression);
 
     private:
