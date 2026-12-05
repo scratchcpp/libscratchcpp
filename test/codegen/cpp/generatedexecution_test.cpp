@@ -97,3 +97,66 @@ TEST_F(GeneratedCppExecutionTest, PredicateReturnsNativeResult)
         EXPECT_EQ(code->runPredicate(ctx.get()), expected);
     }
 }
+
+// Arithmetic operators
+
+TEST_F(GeneratedCppExecutionTest, ArithmeticBinaryOperators)
+{
+    auto *builder = m_utils.createReporterBuilder(nullptr);
+    // (50 + 25) * 2 - 100 / 4
+    auto *sum = builder->createAdd(builder->addConstValue(50), builder->addConstValue(25));
+    auto *mul = builder->createMul(sum, builder->addConstValue(2));
+    auto *div = builder->createDiv(builder->addConstValue(100), builder->addConstValue(4));
+    builder->createSub(mul, div);
+    auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#else
+    Script script(&m_utils.target(), nullptr, nullptr);
+    script.setCode(code);
+    Thread thread(&m_utils.target(), nullptr, &script);
+    auto ctx = code->createExecutionContext(&thread);
+    ValueData data = code->runReporter(ctx.get());
+    EXPECT_EQ(value_toDouble(&data), 125.0);
+    value_free(&data);
+#endif
+}
+
+TEST_F(GeneratedCppExecutionTest, ArithmeticModuloAndRounding)
+{
+    auto *builder = m_utils.createReporterBuilder(nullptr);
+    auto *mod = builder->createMod(builder->addConstValue(10), builder->addConstValue(3));
+    builder->createRound(mod);
+    auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#else
+    Script script(&m_utils.target(), nullptr, nullptr);
+    script.setCode(code);
+    Thread thread(&m_utils.target(), nullptr, &script);
+    auto ctx = code->createExecutionContext(&thread);
+    ValueData data = code->runReporter(ctx.get());
+    EXPECT_EQ(value_toDouble(&data), 1.0);
+    value_free(&data);
+#endif
+}
+
+TEST_F(GeneratedCppExecutionTest, ArithmeticUnaryOperators)
+{
+    auto *builder = m_utils.createReporterBuilder(nullptr);
+    // sqrt(abs(-16))
+    auto *absValue = builder->createAbs(builder->addConstValue(-16));
+    builder->createSqrt(absValue);
+    auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#else
+    Script script(&m_utils.target(), nullptr, nullptr);
+    script.setCode(code);
+    Thread thread(&m_utils.target(), nullptr, &script);
+    auto ctx = code->createExecutionContext(&thread);
+    ValueData data = code->runReporter(ctx.get());
+    EXPECT_EQ(value_toDouble(&data), 4.0);
+    value_free(&data);
+#endif
+}

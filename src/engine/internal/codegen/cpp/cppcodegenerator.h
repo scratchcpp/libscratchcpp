@@ -10,6 +10,7 @@
 #include "cppnamedidentifier.h"
 #include "cppconstidentifier.h"
 #include "cppcodestream.h"
+#include "cppexpression.h"
 #include "cppobjectpointer.h"
 
 namespace libscratchcpp
@@ -20,6 +21,20 @@ class CppValue;
 class LIBSCRATCHCPP_TEST_EXPORT CppCodeGenerator
 {
     public:
+        enum class Header
+        {
+            Limits,
+            Cmath,
+            Value,
+            StringPtr,
+            ValueData,
+            ValueFunctions,
+            Functions,
+            OwnedValue,
+            ExecutionContext,
+            Target
+        };
+
         CppCodeGenerator();
         ~CppCodeGenerator();
 
@@ -38,19 +53,15 @@ class LIBSCRATCHCPP_TEST_EXPORT CppCodeGenerator
         void createCall(const std::string &name, bool ctxArg, bool targetArg, const std::vector<const CppIdentifier *> &args);
         void createCall(const std::string &name, CppIdentifier::Type retType, CppValue *retValue, bool ctxArg, bool targetArg, const std::vector<const CppIdentifier *> &args);
 
-    private:
-        enum class Header
-        {
-            Limits,
-            Value,
-            StringPtr,
-            ValueData,
-            ValueFunctions,
-            OwnedValue,
-            ExecutionContext,
-            Target
-        };
+        void includeHeader(Header header);
+        const CppNamedIdentifier *getNamedIdentifier(CppValue *value, CppIdentifier::Type type, const std::string &name, bool isMutable, bool isReference = false);
 
+        CppExpression expression(const CppIdentifier *identifier);
+        CppExpression contextExpression();
+        void emitAssignment(const CppNamedIdentifier *dst, const CppExpression &expression);
+        const CppNamedIdentifier *createTemporary(CppIdentifier::Type type, const std::string &name, const CppExpression &expression);
+
+    private:
         enum class FuncParam
         {
             Context,
@@ -65,11 +76,9 @@ class LIBSCRATCHCPP_TEST_EXPORT CppCodeGenerator
 
         const CppNamedIdentifier *getParam(FuncParam param);
         const CppIdentifier *getIdentifier(CppValue *value);
-        const CppNamedIdentifier *getNamedIdentifier(CppValue *value, CppIdentifier::Type type, const std::string &name, bool isMutable, bool isReference = false);
         const CppNamedIdentifier *createNamedIdentifier(CppIdentifier::Type type, const std::string &name, bool isMutable);
         const CppIdentifier *addPointerValue(CppValue *value, const CppObjectPointerDescriptor &descriptor);
         std::string getNewIdentifierName(const std::string &name);
-        void includeHeader(Header header);
         void ensureScriptName();
 
         inline bool identifierExists(CppValue *value) const { return m_identifiers.find(value) != m_identifiers.cend(); }
@@ -81,6 +90,7 @@ class LIBSCRATCHCPP_TEST_EXPORT CppCodeGenerator
         const CppNamedIdentifier *castRawValue(CppValue *value, Compiler::StaticType targetType);
         const CppNamedIdentifier *createValue(CppValue *value);
 
+        std::string toExpression(const CppIdentifier *identifier);
         std::string toCppConstant(const Value &value);
         std::string toCppDouble(double value);
         static std::string escapeCppString(const std::string &str);

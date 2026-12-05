@@ -23,10 +23,12 @@ const std::unordered_map<Compiler::StaticType, CppIdentifier::Type> CppCodeGener
 
 const std::unordered_map<CppCodeGenerator::Header, std::string> CppCodeGenerator::m_headers = {
     { Header::Limits, "<limits>" },
+    { Header::Cmath, "<cmath>" },
     { Header::Value, "<scratchcpp/value.h>" },
     { Header::StringPtr, "<scratchcpp/stringptr.h>" },
     { Header::ValueData, "<scratchcpp/valuedata.h>" },
     { Header::ValueFunctions, "<scratchcpp/value_functions.h>" },
+    { Header::Functions, "\"cppfunctions.h\"" },
     { Header::OwnedValue, "\"cppownedvalue.h\"" },
     { Header::ExecutionContext, "<scratchcpp/executioncontext.h>" },
     { Header::Target, "<scratchcpp/target.h>" }
@@ -440,18 +442,7 @@ void CppCodeGenerator::createCall(const std::string &name, const CppNamedIdentif
 
     for (const CppIdentifier *arg : args) {
         try {
-            if (arg->isConst())
-                call.param(toCppConstant(static_cast<const CppConstIdentifier *>(arg)->value));
-            else if (arg->isNamed()) {
-                const auto *named = static_cast<const CppNamedIdentifier *>(arg);
-
-                if (named->type == CppIdentifier::Type::ValueData)
-                    call.param("&" + named->name);
-                else
-                    call.param(named);
-            }
-            else
-                throw std::runtime_error("unsupported identifier when calling function: " + name);
+            call.param(toExpression(arg));
         } catch (std::exception &e) {
             throw std::runtime_error("error when creating call of function '" + name + "': " + e.what());
         }
@@ -578,6 +569,49 @@ void CppCodeGenerator::addFunctionDeclaration(const std::string &name, CppIdenti
 const CppNamedIdentifier *CppCodeGenerator::getParam(FuncParam param)
 {
     return &m_funcParams.at(param);
+}
+
+CppExpression CppCodeGenerator::expression(const CppIdentifier *identifier)
+{
+    return CppExpression([this, identifier](CppCodeStream &out) { out.addToLine(toExpression(identifier)); });
+}
+
+CppExpression CppCodeGenerator::contextExpression()
+{
+    return expression(getParam(FuncParam::Context));
+}
+
+std::string CppCodeGenerator::toExpression(const CppIdentifier *identifier)
+{
+    if (identifier->isConst())
+        return toCppConstant(static_cast<const CppConstIdentifier *>(identifier)->value);
+
+    if (!identifier->isNamed())
+        throw std::runtime_error("unsupported identifier in expression");
+
+    const auto *named = static_cast<const CppNamedIdentifier *>(identifier);
+
+    if (named->type == CppIdentifier::Type::ValueData)
+        return "&" + named->name;
+
+    return named->name;
+}
+
+void CppCodeGenerator::emitAssignment(const CppNamedIdentifier *dst, const CppExpression &expression)
+{
+    m_codeStream.beginLine();
+
+    CppAssignment assignment(m_codeStream, dst);
+    expression.emit(m_codeStream);
+    assignment.close();
+    m_codeStream.endLine();
+}
+
+const CppNamedIdentifier *CppCodeGenerator::createTemporary(CppIdentifier::Type type, const std::string &name, const CppExpression &expression)
+{
+    const CppNamedIdentifier *identifier = createNamedIdentifier(type, name, true);
+    emitAssignment(identifier, expression);
+    return identifier;
 }
 
 const CppIdentifier *CppCodeGenerator::getIdentifier(CppValue *value)

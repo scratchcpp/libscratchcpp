@@ -2,6 +2,8 @@
 
 #include <gtest/gtest.h>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <memory>
 #include <vector>
 
@@ -149,4 +151,38 @@ TEST(CppCodeSaverTest, WritesOnePairOfFilesPerScriptInTargetDirectories)
     EXPECT_TRUE(std::filesystem::exists(destination / "src/sprites/sprite1" / (sprite1FileName + ".h")));
 
     std::filesystem::remove_all(destination);
+}
+
+TEST(CppCodeGeneratorTest, RandomIntRuntimeOperandsIncludeCmath)
+{
+    CppCompilerContext context(nullptr, nullptr);
+    auto builder = CodeBuilderFactory::instance()->create(&context, nullptr, Compiler::CodeType::Reporter);
+    auto *from = builder->addFunctionCall("test_from", Compiler::StaticType::Number, {}, {});
+    auto *to = builder->addFunctionCall("test_to", Compiler::StaticType::Number, {}, {});
+    builder->createRandomInt(from, to);
+    builder->build();
+
+    const auto destination = std::filesystem::temp_directory_path() / "libscratchcpp-random-int-header-test";
+    std::filesystem::remove_all(destination);
+    builder->save(destination.string());
+    std::string source;
+    for (const auto &file : std::filesystem::directory_iterator(destination / "src/stage")) {
+        if (file.path().extension() == ".cpp") {
+            std::ifstream input(file.path());
+            source.assign(std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>());
+        }
+    }
+    std::filesystem::remove_all(destination);
+    EXPECT_NE(source.find("#include <cmath>"), std::string::npos) << source;
+    EXPECT_NE(source.find("std::isnan(ret0)"), std::string::npos) << source;
+    EXPECT_NE(source.find("value_randomInt(ctx,"), std::string::npos) << source;
+}
+
+TEST(CppExpressionTest, NestedCallsAndConditionalsPreserveGrouping)
+{
+    CppCodeStream stream;
+    const auto sum = CppExpression::binary("a", "+", "b");
+    const auto choice = CppExpression::conditional("condition", sum, "fallback");
+    CppExpression::call("outer", { CppExpression::call("inner", { choice }), "last" }).emit(stream);
+    EXPECT_EQ(stream.code(), "outer(inner((condition ? (a + b) : fallback)), last)");
 }

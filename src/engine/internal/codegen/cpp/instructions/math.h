@@ -2,9 +2,21 @@
 
 #pragma once
 
-#include "instructiongroup.h"
+#include <functional>
+#include <string>
 
-namespace libscratchcpp::cppins
+#include <scratchcpp/compiler.h>
+
+#include "instructiongroup.h"
+#include "../cppexpression.h"
+
+namespace libscratchcpp
+{
+
+class CppValue;
+class CppIdentifier;
+
+namespace cppins
 {
 
 class Math : public InstructionGroup
@@ -15,6 +27,8 @@ class Math : public InstructionGroup
         ProcessResult process(CppInstruction *ins) override;
 
     private:
+        using UnaryOpBuilder = std::function<CppExpression(const CppExpression &)>;
+
         CppInstruction *buildAdd(CppInstruction *ins);
         CppInstruction *buildSub(CppInstruction *ins);
         CppInstruction *buildMul(CppInstruction *ins);
@@ -37,6 +51,15 @@ class Math : public InstructionGroup
         CppInstruction *buildLog10(CppInstruction *ins);
         CppInstruction *buildExp(CppInstruction *ins);
         CppInstruction *buildExp10(CppInstruction *ins);
+
+        CppInstruction *buildBinaryOp(CppInstruction *ins, const std::string &op);
+        CppInstruction *buildUnaryOp(CppInstruction *ins, const UnaryOpBuilder &build);
+        const CppIdentifier *getNumberOperand(CppValue *value);
+        CppExpression isNanSafe(const CppIdentifier *operand);
+        const CppIdentifier *materializeOperand(const CppIdentifier *operand);
+        void assignResult(CppInstruction *ins, const CppExpression &expression);
 };
 
-} // namespace libscratchcpp::cppins
+} // namespace cppins
+
+} // namespace libscratchcpp

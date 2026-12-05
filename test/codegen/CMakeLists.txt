@@ -28,6 +28,28 @@ add_executable(
   code_analyzer/variable_type_analysis.cpp
   code_analyzer/list_type_analysis.cpp
   code_analyzer/mixed_type_analysis.cpp
+  operators/math/add_test.cpp
+  operators/math/subtract_test.cpp
+  operators/math/multiply_test.cpp
+  operators/math/divide_test.cpp
+  operators/math/random_test.cpp
+  operators/math/random_int_test.cpp
+  operators/math/mod_test.cpp
+  operators/math/abs_test.cpp
+  operators/math/round_test.cpp
+  operators/math/floor_test.cpp
+  operators/math/ceil_test.cpp
+  operators/math/sqrt_test.cpp
+  operators/math/sin_test.cpp
+  operators/math/cos_test.cpp
+  operators/math/tan_test.cpp
+  operators/math/asin_test.cpp
+  operators/math/acos_test.cpp
+  operators/math/atan_test.cpp
+  operators/math/ln_test.cpp
+  operators/math/log10_test.cpp
+  operators/math/exp_test.cpp
+  operators/math/exp10_test.cpp
 )
 
 if (NOT LIBSCRATCHCPP_CODEGEN_BACKEND STREQUAL "cpp")
@@ -37,28 +59,6 @@ if (NOT LIBSCRATCHCPP_CODEGEN_BACKEND STREQUAL "cpp")
     operators/equal_comparison_test.cpp
     operators/greater_than_test.cpp
     operators/less_than_test.cpp
-    operators/math/add_test.cpp
-    operators/math/subtract_test.cpp
-    operators/math/multiply_test.cpp
-    operators/math/divide_test.cpp
-    operators/math/random_test.cpp
-    operators/math/random_int_test.cpp
-    operators/math/mod_test.cpp
-    operators/math/abs_test.cpp
-    operators/math/round_test.cpp
-    operators/math/floor_test.cpp
-    operators/math/ceil_test.cpp
-    operators/math/sqrt_test.cpp
-    operators/math/sin_test.cpp
-    operators/math/cos_test.cpp
-    operators/math/tan_test.cpp
-    operators/math/asin_test.cpp
-    operators/math/acos_test.cpp
-    operators/math/atan_test.cpp
-    operators/math/ln_test.cpp
-    operators/math/log10_test.cpp
-    operators/math/exp_test.cpp
-    operators/math/exp10_test.cpp
     operators/logic/and_test.cpp
     operators/logic/or_test.cpp
     operators/logic/not_test.cpp
