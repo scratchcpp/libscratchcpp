@@ -50,6 +50,9 @@ add_executable(
   operators/math/log10_test.cpp
   operators/math/exp_test.cpp
   operators/math/exp10_test.cpp
+  operators/logic/and_test.cpp
+  operators/logic/or_test.cpp
+  operators/logic/not_test.cpp
 )
 
 if (NOT LIBSCRATCHCPP_CODEGEN_BACKEND STREQUAL "cpp")
@@ -59,9 +62,6 @@ if (NOT LIBSCRATCHCPP_CODEGEN_BACKEND STREQUAL "cpp")
     operators/equal_comparison_test.cpp
     operators/greater_than_test.cpp
     operators/less_than_test.cpp
-    operators/logic/and_test.cpp
-    operators/logic/or_test.cpp
-    operators/logic/not_test.cpp
     operators/string/string_equal_case_sensitive_test.cpp
     operators/string/string_equal_case_insensitive_test.cpp
     operators/string/string_concat_test.cpp

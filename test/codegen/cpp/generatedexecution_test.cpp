@@ -160,3 +160,40 @@ TEST_F(GeneratedCppExecutionTest, ArithmeticUnaryOperators)
     value_free(&data);
 #endif
 }
+
+TEST_F(GeneratedCppExecutionTest, NestedLogicPredicate)
+{
+    for (bool lhs : { false, true }) {
+        for (bool rhs : { false, true }) {
+            auto *builder = m_utils.createPredicateBuilder(nullptr);
+            auto *a = builder->addFunctionCall("test_const_bool", Compiler::StaticType::Bool, { Compiler::StaticType::Bool }, { builder->addConstValue(lhs) });
+            auto *b = builder->addFunctionCall("test_const_bool", Compiler::StaticType::Bool, { Compiler::StaticType::Bool }, { builder->addConstValue(rhs) });
+            auto *left = builder->createAnd(a, builder->createNot(b));
+            auto *right = builder->createAnd(builder->createNot(a), b);
+            builder->createOr(left, right);
+            auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+            continue;
+#endif
+            auto ctx = createContext(code);
+            EXPECT_EQ(code->runPredicate(ctx.get()), lhs != rhs);
+        }
+    }
+}
+
+TEST_F(GeneratedCppExecutionTest, RuntimeNaNIsFalseInLogic)
+{
+    for (bool boxed : { false, true }) {
+        auto *builder = m_utils.createPredicateBuilder(nullptr);
+        auto *number = builder->createDiv(builder->addConstValue(0.0), builder->addConstValue(0.0));
+        if (boxed)
+            number = builder->addFunctionCall("test_const_number_unknown", Compiler::StaticType::Unknown, { Compiler::StaticType::Number }, { number });
+        builder->createNot(number);
+        auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+        continue;
+#endif
+        auto ctx = createContext(code);
+        EXPECT_TRUE(code->runPredicate(ctx.get())) << "boxed: " << boxed;
+    }
+}

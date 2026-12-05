@@ -186,3 +186,46 @@ TEST(CppExpressionTest, NestedCallsAndConditionalsPreserveGrouping)
     CppExpression::call("outer", { CppExpression::call("inner", { choice }), "last" }).emit(stream);
     EXPECT_EQ(stream.code(), "outer(inner((condition ? (a + b) : fallback)), last)");
 }
+
+TEST(CppExpressionTest, UnaryExpressionPreservesGrouping)
+{
+    CppCodeStream stream;
+    const auto condition = CppExpression::binary("a", "||", "b");
+    CppExpression::binary(CppExpression::unary("!", condition), "&&", "c").emit(stream);
+    EXPECT_EQ(stream.code(), "((!((a || b))) && c)");
+}
+
+TEST(CppCodeGeneratorTest, BoxedConversionsOnlyEmitPossibleStaticTypes)
+{
+    const std::vector<Compiler::StaticType> sourceTypes = {
+        Compiler::StaticType::Number,
+        Compiler::StaticType::Bool,
+        Compiler::StaticType::String,
+        Compiler::StaticType::Number | Compiler::StaticType::Bool,
+        Compiler::StaticType::Number | Compiler::StaticType::String,
+        Compiler::StaticType::Bool | Compiler::StaticType::String,
+        Compiler::StaticType::Unknown
+    };
+    for (const auto sourceType : sourceTypes) {
+        for (const auto targetType : { Compiler::StaticType::Number, Compiler::StaticType::Bool, Compiler::StaticType::String }) {
+            SCOPED_TRACE(static_cast<int>(sourceType));
+            SCOPED_TRACE(static_cast<int>(targetType));
+            CppCodeGenerator codeGen;
+            CppValue value(sourceType);
+            codeGen.createCall("test_boxed_value", CppIdentifier::Type::ValueData, &value, false, false, {});
+            codeGen.castValue(&value, targetType);
+            const auto source = codeGen.finalize();
+
+            EXPECT_NE(source.find("switch ("), std::string::npos) << source;
+            EXPECT_EQ(source.find("value_toBool("), std::string::npos) << source;
+            EXPECT_EQ(source.find("case ValueType::Number:") != std::string::npos,
+                (sourceType & Compiler::StaticType::Number) == Compiler::StaticType::Number) << source;
+            EXPECT_EQ(source.find("case ValueType::Bool:") != std::string::npos,
+                (sourceType & Compiler::StaticType::Bool) == Compiler::StaticType::Bool) << source;
+            EXPECT_EQ(source.find("case ValueType::String:") != std::string::npos,
+                (sourceType & Compiler::StaticType::String) == Compiler::StaticType::String) << source;
+            if (targetType == Compiler::StaticType::Bool && (sourceType & Compiler::StaticType::Number) == Compiler::StaticType::Number)
+                EXPECT_NE(source.find("std::isnan("), std::string::npos) << source;
+        }
+    }
+}

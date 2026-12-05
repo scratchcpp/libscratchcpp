@@ -41,6 +41,15 @@ class CppExpression
             });
         }
 
+        static CppExpression unary(std::string op, CppExpression operand)
+        {
+            return CppExpression([op = std::move(op), operand = std::move(operand)](CppCodeStream &out) {
+                out.addToLine("(" + op + "(");
+                operand.emit(out);
+                out.addToLine("))");
+            });
+        }
+
         static CppExpression binary(CppExpression lhs, std::string op, CppExpression rhs)
         {
             return CppExpression([lhs = std::move(lhs), op = std::move(op), rhs = std::move(rhs)](CppCodeStream &out) {
