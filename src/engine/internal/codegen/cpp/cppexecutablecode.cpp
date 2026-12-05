@@ -90,6 +90,7 @@ void CppExecutableCode::reset(ExecutionContext *context)
     CppExecutionContext *ctx = getContext(context);
 
     // TODO: Add support for coroutines
+    ctx->setTargetValid(true);
     ctx->setFinished(false);
     ctx->setPromise(nullptr);
 }

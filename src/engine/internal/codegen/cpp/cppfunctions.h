@@ -5,9 +5,32 @@
 #include <scratchcpp/executioncontext.h>
 #include <scratchcpp/irandomgenerator.h>
 #include <scratchcpp/value_functions.h>
+#include <iostream>
+
+#include "cppexecutioncontext.h"
 
 namespace libscratchcpp
 {
+
+inline void cpp_stop_thread(ExecutionContext *ctx)
+{
+    static_cast<CppExecutionContext *>(ctx)->setFinished(true);
+}
+
+inline void cpp_invalidate_target(ExecutionContext *ctx)
+{
+    static_cast<CppExecutionContext *>(ctx)->setTargetValid(false);
+}
+
+inline void cpp_print(const StringPtr *string)
+{
+    ValueData value{};
+    value.type = ValueType::String;
+    value.stringValue = const_cast<StringPtr *>(string);
+    std::string text;
+    value_toString(&value, &text);
+    std::cout << text;
+}
 
 /*! Returns a random number in the given range (inclusive).
  *  If both bounds are integers, a random integer is returned.
