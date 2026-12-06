@@ -9,6 +9,7 @@
 #include <scratchcpp/script.h>
 #include <scratchcpp/thread.h>
 #include <scratchcpp/value.h>
+#include <engine/internal/codegen/cpp/cppexecutioncontext.h>
 
 #include "../codegentestutils.h"
 #include "../testfunctions.h"
@@ -353,4 +354,23 @@ TEST_F(GeneratedCppExecutionTest, ComparisonPreservesConstantNaN)
 #endif
     auto ctx = createContext(code);
     EXPECT_TRUE(code->runPredicate(ctx.get()));
+}
+
+TEST_F(GeneratedCppExecutionTest, TargetInvalidationAndReset)
+{
+    auto *builder = m_utils.createBuilder(false);
+    builder->invalidateTarget();
+    builder->createThreadStop();
+    auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    auto ctx = createContext(code);
+    auto *cpp = static_cast<CppExecutionContext *>(ctx.get());
+    EXPECT_TRUE(cpp->targetValid());
+    code->run(ctx.get());
+    EXPECT_FALSE(cpp->targetValid());
+    EXPECT_TRUE(code->isFinished(ctx.get()));
+    code->reset(ctx.get());
+    EXPECT_TRUE(cpp->targetValid());
 }

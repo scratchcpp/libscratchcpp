@@ -15,6 +15,7 @@ class CppIdentifier
         enum class Type
         {
             Double,
+            UInt64,
             Bool,
             StringPtr,
             Pointer,
@@ -49,6 +50,7 @@ class CppIdentifier
 
     private:
         static inline const std::unordered_map<Type, CppTypeInfo> m_typeInfo = {
+            { Type::UInt64, { "std::uint64_t", false, false, false } },
             { Type::Double, { "double", false, false, false } },
             { Type::Bool, { "bool", false, false, false } },
             { Type::StringPtr, { "StringPtr *", true, true, false } },

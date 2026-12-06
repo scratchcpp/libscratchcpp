@@ -24,6 +24,7 @@ const std::unordered_map<Compiler::StaticType, CppIdentifier::Type> CppCodeGener
 const std::unordered_map<CppCodeGenerator::Header, std::string> CppCodeGenerator::m_headers = {
     { Header::Limits, "<limits>" },
     { Header::Cmath, "<cmath>" },
+    { Header::Cstdint, "<cstdint>" },
     { Header::Cstring, "<cstring>" },
     { Header::Value, "<scratchcpp/value.h>" },
     { Header::StringPtr, "<scratchcpp/stringptr.h>" },
@@ -218,6 +219,56 @@ std::string CppCodeGenerator::finalize(const std::string &headerName)
 
     source << "}\n\n} // namespace libscratchcpp\n";
     return source.str();
+}
+
+void CppCodeGenerator::beginBlock(const std::string &keyword, const CppExpression &condition)
+{
+    m_codeStream.beginLine();
+    m_codeStream.addToLine(keyword + " (");
+    condition.emit(m_codeStream);
+    m_codeStream.addToLine(") {");
+    m_codeStream.endLine();
+    m_codeStream.indent();
+}
+
+void CppCodeGenerator::beginIf(const CppExpression &condition) { beginBlock("if", condition); }
+void CppCodeGenerator::beginWhile(const CppExpression &condition) { beginBlock("while", condition); }
+
+void CppCodeGenerator::beginElse()
+{
+    m_codeStream.dedent();
+    m_codeStream.beginLine();
+    m_codeStream.addToLine("} else {");
+    m_codeStream.endLine();
+    m_codeStream.indent();
+}
+
+void CppCodeGenerator::endBlock()
+{
+    m_codeStream.dedent();
+    m_codeStream.beginLine();
+    m_codeStream.addToLine("}");
+    m_codeStream.endLine();
+}
+
+void CppCodeGenerator::emitStop(bool threadStop)
+{
+    if (threadStop && m_codeType == Compiler::CodeType::Script) {
+        includeHeader(Header::Functions);
+        emitStatement(CppExpression::call("cpp_stop_thread", { contextExpression() }));
+    }
+    if (m_codeType == Compiler::CodeType::Reporter)
+        emitStatement("return ValueData{}");
+    else if (m_codeType == Compiler::CodeType::HatPredicate)
+        emitStatement("return false");
+    else
+        emitStatement("return");
+}
+
+void CppCodeGenerator::emitInvalidateTarget()
+{
+    includeHeader(Header::Functions);
+    emitStatement(CppExpression::call("cpp_invalidate_target", { contextExpression() }));
 }
 
 void CppCodeGenerator::setCodeType(Compiler::CodeType codeType, CppValue *returnValue)
@@ -429,23 +480,11 @@ void CppCodeGenerator::visitValue(CppValue *value, const std::function<void(Comp
 
 void CppCodeGenerator::emitIfElse(const CppExpression &condition, const std::function<void()> &ifTrue, const std::function<void()> &ifFalse)
 {
-    m_codeStream.beginLine();
-    m_codeStream.addToLine("if (");
-    condition.emit(m_codeStream);
-    m_codeStream.addToLine(") {");
-    m_codeStream.endLine();
-    m_codeStream.indent();
+    beginIf(condition);
     ifTrue();
-    m_codeStream.dedent();
-    m_codeStream.beginLine();
-    m_codeStream.addToLine("} else {");
-    m_codeStream.endLine();
-    m_codeStream.indent();
+    beginElse();
     ifFalse();
-    m_codeStream.dedent();
-    m_codeStream.beginLine();
-    m_codeStream.addToLine("}");
-    m_codeStream.endLine();
+    endBlock();
 }
 
 const CppIdentifier *CppCodeGenerator::addPointerValue(CppValue *value, const CppObjectPointerDescriptor &descriptor)
@@ -717,6 +756,8 @@ void CppCodeGenerator::emitAssignment(const CppNamedIdentifier *dst, const CppEx
 
 const CppNamedIdentifier *CppCodeGenerator::createTemporary(CppIdentifier::Type type, const std::string &name, const CppExpression &expression)
 {
+    if (type == CppIdentifier::Type::UInt64)
+        includeHeader(Header::Cstdint);
     const CppNamedIdentifier *identifier = createNamedIdentifier(type, name, true);
     emitAssignment(identifier, expression);
     return identifier;

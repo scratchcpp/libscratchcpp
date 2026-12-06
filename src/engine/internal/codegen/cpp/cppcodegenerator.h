@@ -26,6 +26,7 @@ class LIBSCRATCHCPP_TEST_EXPORT CppCodeGenerator
         {
             Limits,
             Cmath,
+            Cstdint,
             Cstring,
             Value,
             StringPtr,
@@ -50,6 +51,13 @@ class LIBSCRATCHCPP_TEST_EXPORT CppCodeGenerator
 
         void visitValue(CppValue *value, const std::function<void(Compiler::StaticType, const CppExpression &)> &visitor);
         void emitIfElse(const CppExpression &condition, const std::function<void()> &ifTrue, const std::function<void()> &ifFalse);
+
+        void beginIf(const CppExpression &condition);
+        void beginElse();
+        void beginWhile(const CppExpression &condition);
+        void endBlock();
+        void emitStop(bool threadStop = false);
+        void emitInvalidateTarget();
 
         void setCodeType(Compiler::CodeType codeType, CppValue *returnValue = nullptr);
         void setGeneratedName(const std::string &className, const std::string &fileName);
@@ -91,6 +99,7 @@ class LIBSCRATCHCPP_TEST_EXPORT CppCodeGenerator
         const CppIdentifier *addPointerValue(CppValue *value, const CppObjectPointerDescriptor &descriptor);
         std::string getNewIdentifierName(const std::string &name);
         void ensureScriptName();
+        void beginBlock(const std::string &keyword, const CppExpression &condition);
 
         inline bool identifierExists(CppValue *value) const { return m_identifiers.find(value) != m_identifiers.cend(); }
 

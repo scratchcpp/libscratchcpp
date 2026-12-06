@@ -3,6 +3,9 @@
 #pragma once
 
 #include "instructiongroup.h"
+#include "../cppnamedidentifier.h"
+
+#include <vector>
 
 namespace libscratchcpp::cppins
 {
@@ -15,6 +18,13 @@ class Control : public InstructionGroup
         ProcessResult process(CppInstruction *ins) override;
 
     private:
+        struct Loop
+        {
+                const CppNamedIdentifier *index = nullptr;
+        };
+        std::vector<Loop> m_loops;
+        std::vector<bool> m_ifStatements;
+
         CppInstruction *buildSelect(CppInstruction *ins);
         CppInstruction *buildYield(CppInstruction *ins);
         CppInstruction *buildBeginIf(CppInstruction *ins);

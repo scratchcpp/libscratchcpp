@@ -25,7 +25,8 @@ CppCodeBuilder::CppCodeBuilder(CppCompilerContext *ctx, BlockPrototype *procedur
     m_procedurePrototype(procedurePrototype),
     m_codeType(codeType),
     m_instructionBuilder(m_codeGen),
-    m_codeAnalyzer(ctx)
+    m_codeAnalyzer(ctx),
+    m_warp(procedurePrototype ? procedurePrototype->warp() : false)
 {
 }
 
@@ -58,6 +59,8 @@ std::shared_ptr<ExecutableCode> CppCodeBuilder::build()
         m_codeAnalyzer.analyzeScript(m_instructions);
 #endif
     }
+
+    m_codeGen.setCodeType(m_codeType);
 
     // Build recorded instructions
     CppInstruction *ins = m_instructions.first();
