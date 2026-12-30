@@ -11,40 +11,72 @@ class StringLengthTest : public testing::Test
 
 TEST_F(StringLengthTest, HelloWorld)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::StringLength, false, "Hello world").toDouble(), 11);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::StringLength, false, "Hello world");
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 11);
 }
 
 TEST_F(StringLengthTest, HelloWorld_Const)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::StringLength, true, "Hello world").toDouble(), 11);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::StringLength, true, "Hello world");
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 11);
 }
 
 TEST_F(StringLengthTest, Abc)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::StringLength, false, "abc").toDouble(), 3);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::StringLength, false, "abc");
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 3);
 }
 
 TEST_F(StringLengthTest, Abc_Const)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::StringLength, true, "abc").toDouble(), 3);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::StringLength, true, "abc");
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 3);
 }
 
 TEST_F(StringLengthTest, Abcdef)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::StringLength, false, "abcdef").toDouble(), 6);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::StringLength, false, "abcdef");
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 6);
 }
 
 TEST_F(StringLengthTest, Abcdef_Const)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::StringLength, true, "abcdef").toDouble(), 6);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::StringLength, true, "abcdef");
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 6);
 }
 
 TEST_F(StringLengthTest, UnicodeString)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::StringLength, false, "ábč").toDouble(), 3);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::StringLength, false, "ábč");
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 3);
 }
 
 TEST_F(StringLengthTest, UnicodeString_Const)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::StringLength, true, "ábč").toDouble(), 3);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::StringLength, true, "ábč");
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 3);
 }

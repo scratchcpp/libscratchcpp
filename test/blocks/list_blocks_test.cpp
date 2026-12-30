@@ -35,6 +35,10 @@ class ListBlocksTest : public testing::Test
             m_extension = std::make_unique<ListBlocks>();
             m_engine = m_project.engine().get();
             m_extension->registerBlocks(m_engine);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+            // Exporting generated scripts needs the engine's target list.
+            ON_CALL(m_engineMock, targets()).WillByDefault(testing::ReturnRef(m_engine->targets()));
+#endif
             registerBlocks(m_engine, m_extension.get());
         }
 
@@ -74,6 +78,9 @@ TEST_F(ListBlocksTest, ListContents)
     builder.captureBlockReturnValue();
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder.run();
     List *list = builder.capturedValues();
@@ -112,6 +119,9 @@ TEST_F(ListBlocksTest, ListMonitor)
     builder2.addEntityField("LIST", list2);
 
     m_engine->compile();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     ASSERT_EQ(monitor1->name(), list1->name());
     ASSERT_EQ(monitor2->name(), list2->name());
 
@@ -147,6 +157,9 @@ TEST_F(ListBlocksTest, AddToList)
     builder.addEntityField("LIST", list2);
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder.run();
     ASSERT_EQ(list1->toString(), "test true");
@@ -211,6 +224,9 @@ TEST_F(ListBlocksTest, DeleteOfList)
 
     Compiler compiler(&m_engineMock, target.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(target.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(target.get(), &m_engineMock, &script);
@@ -241,6 +257,9 @@ TEST_F(ListBlocksTest, DeleteAllOfList)
     builder.addBlock("data_deletealloflist");
     builder.addEntityField("LIST", list);
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder.run();
     ASSERT_TRUE(list->empty());
@@ -294,6 +313,9 @@ TEST_F(ListBlocksTest, InsertAtList)
 
     Compiler compiler(&m_engineMock, target.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(target.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(target.get(), &m_engineMock, &script);
@@ -355,6 +377,9 @@ TEST_F(ListBlocksTest, ReplaceItemOfList)
 
     Compiler compiler(&m_engineMock, target.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(target.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(target.get(), &m_engineMock, &script);
@@ -413,6 +438,9 @@ TEST_F(ListBlocksTest, ItemOfList)
 
     Compiler compiler(&m_engineMock, target.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(target.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(target.get(), &m_engineMock, &script);
@@ -469,6 +497,9 @@ TEST_F(ListBlocksTest, ItemNumOfList)
     addTest("nonexistent", list);
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     static const std::string expected =
         "3\n"
@@ -514,6 +545,9 @@ TEST_F(ListBlocksTest, LengthOfList)
     addTest(list2);
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     static const std::string expected =
         "5\n"
@@ -557,6 +591,9 @@ TEST_F(ListBlocksTest, ListContainsItem)
     addTest("nonexistent", list);
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     static const std::string expected =
         "true\n"
@@ -604,6 +641,9 @@ TEST_F(ListBlocksTest, ShowList_Global_Existent)
     builder2.addEntityField("LIST", list2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder1.run();
     ASSERT_TRUE(monitor1->visible());
@@ -637,6 +677,9 @@ TEST_F(ListBlocksTest, ShowList_Global_Nonexistent)
     builder2.addEntityField("LIST", list2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     // Missing monitors should be created
     builder1.run();
@@ -679,6 +722,9 @@ TEST_F(ListBlocksTest, ShowList_Global_Nonexistent_FromSprite)
     builder2.addEntityField("LIST", list2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     m_engine->run();
 
     // Missing monitors should be created
@@ -734,6 +780,9 @@ TEST_F(ListBlocksTest, ShowList_Local_Existent)
     builder2.addEntityField("LIST", list2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder1.run();
     ASSERT_TRUE(monitor1->visible());
@@ -769,6 +818,9 @@ TEST_F(ListBlocksTest, ShowList_Local_Nonexistent)
     builder2.addEntityField("LIST", list2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     m_engine->run();
 
     // Missing monitors should be created
@@ -827,6 +879,9 @@ TEST_F(ListBlocksTest, ShowList_Local_FromClone)
     builder2.addEntityField("LIST", list2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     // The clone root lists should be used
     builder1.run();
@@ -876,6 +931,9 @@ TEST_F(ListBlocksTest, HideList_Global_Existent)
     builder2.addEntityField("LIST", list2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder1.run();
     ASSERT_FALSE(monitor1->visible());
@@ -909,6 +967,9 @@ TEST_F(ListBlocksTest, HideList_Global_Nonexistent)
     builder2.addEntityField("LIST", list2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     // Missing monitors should NOT be created
     builder1.run();
@@ -955,6 +1016,9 @@ TEST_F(ListBlocksTest, HideList_Local_Existent)
     builder2.addEntityField("LIST", list2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder1.run();
     ASSERT_FALSE(monitor1->visible());
@@ -990,6 +1054,9 @@ TEST_F(ListBlocksTest, HideList_Local_Nonexistent)
     builder2.addEntityField("LIST", list2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     m_engine->run();
 
     // Missing monitors should NOT be created
@@ -1040,6 +1107,9 @@ TEST_F(ListBlocksTest, HideList_Local_FromClone)
     builder2.addEntityField("LIST", list2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     // The clone root lists should be used
     builder1.run();

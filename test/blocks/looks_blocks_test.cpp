@@ -139,6 +139,7 @@ TEST_F(LooksBlocksTest, SayAndThinkForSecs)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -230,6 +231,7 @@ TEST_F(LooksBlocksTest, SayAndThinkForSecs)
         ASSERT_EQ(sprite->bubble()->owner(), nullptr);
         ASSERT_EQ(sprite->bubble()->text(), "test");
         ASSERT_EQ(sprite->bubble()->type(), type);
+#endif
     }
 }
 
@@ -252,10 +254,12 @@ TEST_F(LooksBlocksTest, SayAndThink)
         builder.addValueInput("MESSAGE", "Hello world");
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
         ASSERT_EQ(sprite->bubble()->text(), "Hello world");
         ASSERT_EQ(sprite->bubble()->type(), type);
         ASSERT_EQ(sprite->bubble()->owner(), nullptr);
+#endif
     }
 }
 
@@ -266,6 +270,9 @@ TEST_F(LooksBlocksTest, Show_Sprite)
 
     builder.addBlock("looks_show");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     sprite->setVisible(false);
 
@@ -284,6 +291,9 @@ TEST_F(LooksBlocksTest, Show_Stage)
     builder.addBlock("looks_show");
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 }
 
@@ -294,6 +304,9 @@ TEST_F(LooksBlocksTest, Hide_Sprite)
 
     builder.addBlock("looks_hide");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     sprite->setVisible(true);
 
@@ -312,6 +325,9 @@ TEST_F(LooksBlocksTest, Hide_Stage)
     builder.addBlock("looks_hide");
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 }
 
@@ -331,6 +347,9 @@ TEST_F(LooksBlocksTest, ChangeEffectBy_Color)
 
     Compiler compiler(m_engine, stage.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(stage.get(), block, m_engine);
     script.setCode(code);
     Thread thread(stage.get(), m_engine, &script);
@@ -356,6 +375,9 @@ TEST_F(LooksBlocksTest, ChangeEffectBy_Brightness)
 
     Compiler compiler(m_engine, stage.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(stage.get(), block, m_engine);
     script.setCode(code);
     Thread thread(stage.get(), m_engine, &script);
@@ -380,6 +402,9 @@ TEST_F(LooksBlocksTest, ChangeEffectBy_Ghost)
 
     Compiler compiler(m_engine, stage.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(stage.get(), block, m_engine);
     script.setCode(code);
     Thread thread(stage.get(), m_engine, &script);
@@ -400,6 +425,9 @@ TEST_F(LooksBlocksTest, ChangeEffectBy_Invalid)
     builder.addValueInput("CHANGE", 8.3);
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 }
 
@@ -419,6 +447,9 @@ TEST_F(LooksBlocksTest, SetEffectTo_Fisheye)
 
     Compiler compiler(m_engine, stage.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(stage.get(), block, m_engine);
     script.setCode(code);
     Thread thread(stage.get(), m_engine, &script);
@@ -444,6 +475,9 @@ TEST_F(LooksBlocksTest, SetEffectTo_Pixelate)
 
     Compiler compiler(m_engine, stage.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(stage.get(), block, m_engine);
     script.setCode(code);
     Thread thread(stage.get(), m_engine, &script);
@@ -468,6 +502,9 @@ TEST_F(LooksBlocksTest, SetEffectTo_Mosaic)
 
     Compiler compiler(m_engine, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, m_engine);
     script.setCode(code);
     Thread thread(sprite.get(), m_engine, &script);
@@ -488,6 +525,9 @@ TEST_F(LooksBlocksTest, SetEffectTo_Invalid)
     builder.addValueInput("VALUE", 8.3);
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 }
 
@@ -509,6 +549,9 @@ TEST_F(LooksBlocksTest, ClearGraphicEffects)
 
     Compiler compiler(m_engine, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, m_engine);
     script.setCode(code);
     Thread thread(sprite.get(), m_engine, &script);
@@ -529,6 +572,9 @@ TEST_F(LooksBlocksTest, ChangeSizeBy_Sprite)
     builder.addBlock("looks_changesizeby");
     builder.addValueInput("CHANGE", 2.5);
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     sprite->setEngine(nullptr);
     sprite->setSize(45.62);
@@ -544,6 +590,9 @@ TEST_F(LooksBlocksTest, ChangeSizeBy_Stage)
     builder.addValueInput("CHANGE", 2.5);
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 }
 
@@ -554,6 +603,9 @@ TEST_F(LooksBlocksTest, SetSizeTo_Sprite)
     builder.addBlock("looks_setsizeto");
     builder.addValueInput("SIZE", 2.5);
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     sprite->setEngine(nullptr);
     sprite->setSize(45.62);
@@ -569,6 +621,9 @@ TEST_F(LooksBlocksTest, SetSizeTo_Stage)
     builder.addValueInput("SIZE", 2.5);
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 }
 
@@ -579,6 +634,9 @@ TEST_F(LooksBlocksTest, Size_Sprite)
     builder.addBlock("looks_size");
     builder.captureBlockReturnValue();
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     sprite->setEngine(nullptr);
     sprite->setSize(45.62);
@@ -597,6 +655,9 @@ TEST_F(LooksBlocksTest, Size_Stage)
     builder.captureBlockReturnValue();
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 
     List *list = builder.capturedValues();
@@ -612,6 +673,9 @@ TEST_F(LooksBlocksTest, SwitchCostumeTo_NoCostumes)
     builder.addBlock("looks_switchcostumeto");
     builder.addDropdownInput("COSTUME", "costume2");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 }
 
@@ -630,6 +694,9 @@ TEST_F(LooksBlocksTest, SwitchCostumeTo_CostumeName)
     builder.addBlock("looks_switchcostumeto");
     builder.addDropdownInput("COSTUME", "costume2");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder.run();
     ASSERT_EQ(sprite->costumeIndex(), 1);
@@ -650,6 +717,9 @@ TEST_F(LooksBlocksTest, SwitchCostumeTo_InvalidCostumeName)
     builder.addBlock("looks_switchcostumeto");
     builder.addDropdownInput("COSTUME", "invalid");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     sprite->setCostumeIndex(1);
     builder.run();
@@ -675,6 +745,9 @@ TEST_F(LooksBlocksTest, SwitchCostumeTo_NextCostume)
     builder.addBlock("looks_switchcostumeto");
     builder.addDropdownInput("COSTUME", "next costume");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     sprite->setCostumeIndex(0);
     builder.run();
@@ -702,6 +775,9 @@ TEST_F(LooksBlocksTest, SwitchCostumeTo_NextCostumeExists)
     builder.addBlock("looks_switchcostumeto");
     builder.addDropdownInput("COSTUME", "next costume");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder.run();
     ASSERT_EQ(sprite->costumeIndex(), 1);
@@ -725,6 +801,9 @@ TEST_F(LooksBlocksTest, SwitchCostumeTo_PreviousCostume)
     builder.addBlock("looks_switchcostumeto");
     builder.addDropdownInput("COSTUME", "previous costume");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     sprite->setCostumeIndex(0);
     builder.run();
@@ -752,6 +831,9 @@ TEST_F(LooksBlocksTest, SwitchCostumeTo_PreviousCostumeExists)
     builder.addBlock("looks_switchcostumeto");
     builder.addDropdownInput("COSTUME", "previous costume");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder.run();
     ASSERT_EQ(sprite->costumeIndex(), 1);
@@ -775,6 +857,9 @@ TEST_F(LooksBlocksTest, SwitchCostumeTo_NumberIndex)
     builder.addBlock("looks_switchcostumeto");
     builder.addValueInput("COSTUME", 3);
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder.run();
     ASSERT_EQ(sprite->costumeIndex(), 2);
@@ -795,6 +880,9 @@ TEST_F(LooksBlocksTest, SwitchCostumeTo_PositiveOutOfRangeNumberIndex)
     builder.addBlock("looks_switchcostumeto");
     builder.addValueInput("COSTUME", 5);
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder.run();
     ASSERT_EQ(sprite->costumeIndex(), 1);
@@ -815,6 +903,9 @@ TEST_F(LooksBlocksTest, SwitchCostumeTo_NegativeOutOfRangeNumberIndex)
     builder.addBlock("looks_switchcostumeto");
     builder.addValueInput("COSTUME", -4);
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder.run();
     ASSERT_EQ(sprite->costumeIndex(), 1);
@@ -839,6 +930,9 @@ TEST_F(LooksBlocksTest, SwitchCostumeTo_InvalidNumberIndex)
     builder.addBlock("looks_switchcostumeto");
     builder.addValueInput("COSTUME", -std::numeric_limits<double>::infinity());
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder.run();
     ASSERT_EQ(sprite->costumeIndex(), 0);
@@ -861,6 +955,9 @@ TEST_F(LooksBlocksTest, SwitchCostumeTo_StringIndex)
     builder.addBlock("looks_switchcostumeto");
     builder.addValueInput("COSTUME", "3");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     sprite->setCostumeIndex(1);
     builder.run();
@@ -882,6 +979,9 @@ TEST_F(LooksBlocksTest, SwitchCostumeTo_StringIndexExists)
     builder.addBlock("looks_switchcostumeto");
     builder.addValueInput("COSTUME", "3");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder.run();
     ASSERT_EQ(sprite->costumeIndex(), 1);
@@ -902,6 +1002,9 @@ TEST_F(LooksBlocksTest, SwitchCostumeTo_OutOfRangeStringIndex)
     builder.addBlock("looks_switchcostumeto");
     builder.addValueInput("COSTUME", "+7.0");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     sprite->setCostumeIndex(2);
     builder.run();
@@ -925,6 +1028,9 @@ TEST_F(LooksBlocksTest, SwitchCostumeTo_WhitespaceString)
     builder.addBlock("looks_switchcostumeto");
     builder.addValueInput("COSTUME", "   ");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     sprite->setCostumeIndex(2);
     builder.run();
@@ -946,6 +1052,9 @@ TEST_F(LooksBlocksTest, SwitchCostumeTo_Stage)
     builder.addBlock("looks_switchcostumeto");
     builder.addDropdownInput("COSTUME", "costume1");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     stage->setCostumeIndex(2);
     builder.run();
@@ -966,6 +1075,9 @@ TEST_F(LooksBlocksTest, NextCostume_Sprite)
 
     builder.addBlock("looks_nextcostume");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     sprite->setCostumeIndex(0);
     builder.run();
@@ -992,6 +1104,9 @@ TEST_F(LooksBlocksTest, NextCostume_Stage)
 
     builder.addBlock("looks_nextcostume");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     stage->setCostumeIndex(0);
     builder.run();
@@ -1019,6 +1134,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropTo_NoBackdrops)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1049,6 +1167,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropTo_BackdropName)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1080,6 +1201,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropTo_InvalidBackdropName)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1118,6 +1242,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropTo_NextBackdrop)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1160,6 +1287,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropTo_NextBackdropExists)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1196,6 +1326,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropTo_PreviousBackdrop)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1238,6 +1371,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropTo_PreviousBackdropExists)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1274,6 +1410,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropTo_RandomBackdrop)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1316,6 +1455,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropTo_RandomBackdropExists)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1352,6 +1494,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropTo_NumberIndex)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1383,6 +1528,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropTo_PositiveOutOfRangeNumberIndex)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1414,6 +1562,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropTo_NegativeOutOfRangeNumberIndex)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1449,6 +1600,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropTo_InvalidNumberIndex)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1484,6 +1638,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropTo_StringIndex)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1515,6 +1672,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropTo_StringIndexExists)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1546,6 +1706,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropTo_OutOfRangeStringIndex)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1577,6 +1740,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropTo_WhitespaceString)
     builder.addBlock("looks_switchbackdropto");
     builder.addValueInput("BACKDROP", "   ");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     stage->setCostumeIndex(2);
     builder.run();
@@ -1604,6 +1770,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropTo_Stage)
 
     Compiler compiler(&m_engineMock, stage.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(stage.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(stage.get(), &m_engineMock, &script);
@@ -1627,6 +1796,9 @@ TEST_F(LooksBlocksTest, GoToFrontBack_MoveSpriteToFront)
     builder.addBlock("looks_gotofrontback");
     builder.addDropdownField("FRONT_BACK", "front");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     m_engine->moveDrawableToBack(sprite.get());
 
@@ -1651,6 +1823,9 @@ TEST_F(LooksBlocksTest, GoToFrontBack_MoveSpriteToBack)
     builder.addBlock("looks_gotofrontback");
     builder.addDropdownField("FRONT_BACK", "back");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     m_engine->moveDrawableToFront(sprite.get());
 
@@ -1674,6 +1849,9 @@ TEST_F(LooksBlocksTest, GoToFrontBack_MoveStageToFront)
     builder.addBlock("looks_gotofrontback");
     builder.addDropdownField("FRONT_BACK", "front");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder.run();
     ASSERT_EQ(stage->layerOrder(), 0);
@@ -1692,6 +1870,9 @@ TEST_F(LooksBlocksTest, GoToFrontBack_MoveStageToBack)
     builder.addBlock("looks_gotofrontback");
     builder.addDropdownField("FRONT_BACK", "back");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder.run();
     ASSERT_EQ(sprite->layerOrder(), 0);
@@ -1711,6 +1892,9 @@ TEST_F(LooksBlocksTest, GoForwardBackwardLayers_MoveSpriteForwardPositive)
     builder.addDropdownField("FORWARD_BACKWARD", "forward");
     builder.addValueInput("NUM", 2);
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     // sprite, sprite1, sprite3, sprite2
     m_engine->moveDrawableToFront(sprite1.get());
@@ -1739,6 +1923,9 @@ TEST_F(LooksBlocksTest, GoForwardBackwardLayers_MoveSpriteForwardNegative)
     builder.addDropdownField("FORWARD_BACKWARD", "forward");
     builder.addValueInput("NUM", -1);
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     // sprite1, sprite3, sprite2, sprite
     m_engine->moveDrawableToFront(sprite1.get());
@@ -1767,6 +1954,9 @@ TEST_F(LooksBlocksTest, GoForwardBackwardLayers_MoveSpriteBackwardPositive)
     builder.addDropdownField("FORWARD_BACKWARD", "backward");
     builder.addValueInput("NUM", 1);
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     // sprite1, sprite3, sprite2, sprite
     m_engine->moveDrawableToFront(sprite1.get());
@@ -1795,6 +1985,9 @@ TEST_F(LooksBlocksTest, GoForwardBackwardLayers_MoveSpriteBackwardNegative)
     builder.addDropdownField("FORWARD_BACKWARD", "backward");
     builder.addValueInput("NUM", -2);
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     // sprite, sprite1, sprite3, sprite2
     m_engine->moveDrawableToFront(sprite1.get());
@@ -1823,6 +2016,9 @@ TEST_F(LooksBlocksTest, GoForwardBackwardLayers_MoveStageForward)
     builder.addDropdownField("FORWARD_BACKWARD", "forward");
     builder.addValueInput("NUM", 3);
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder.run();
     ASSERT_EQ(stage->layerOrder(), 0);
@@ -1842,6 +2038,9 @@ TEST_F(LooksBlocksTest, GoForwardBackwardLayers_MoveStageBackward)
     builder.addDropdownField("FORWARD_BACKWARD", "backward");
     builder.addValueInput("NUM", 3);
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder.run();
     ASSERT_EQ(stage->layerOrder(), 0);
@@ -1866,6 +2065,9 @@ TEST_F(LooksBlocksTest, BackdropNumberName_SpriteBackdropNumber)
     builder.addDropdownField("NUMBER_NAME", "number");
     builder.captureBlockReturnValue();
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     stage->setCostumeIndex(2);
     builder.run();
@@ -1898,6 +2100,9 @@ TEST_F(LooksBlocksTest, BackdropNumberName_SpriteBackdropName)
     builder.addDropdownField("NUMBER_NAME", "name");
     builder.captureBlockReturnValue();
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     stage->setCostumeIndex(2);
     builder.run();
@@ -1927,6 +2132,9 @@ TEST_F(LooksBlocksTest, BackdropNumberName_StageBackdropNumber)
     builder.addDropdownField("NUMBER_NAME", "number");
     builder.captureBlockReturnValue();
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     stage->setCostumeIndex(2);
     builder.run();
@@ -1956,6 +2164,9 @@ TEST_F(LooksBlocksTest, BackdropNumberName_StageBackdropName)
     builder.addDropdownField("NUMBER_NAME", "name");
     builder.captureBlockReturnValue();
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     stage->setCostumeIndex(2);
     builder.run();
@@ -1985,6 +2196,9 @@ TEST_F(LooksBlocksTest, CostumeNumberName_SpriteCostumeNumber)
     builder.addDropdownField("NUMBER_NAME", "number");
     builder.captureBlockReturnValue();
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     sprite->setCostumeIndex(2);
     builder.run();
@@ -2014,6 +2228,9 @@ TEST_F(LooksBlocksTest, CostumeNumberName_SpriteCostumeName)
     builder.addDropdownField("NUMBER_NAME", "name");
     builder.captureBlockReturnValue();
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     sprite->setCostumeIndex(2);
     builder.run();
@@ -2043,6 +2260,9 @@ TEST_F(LooksBlocksTest, CostumeNumberName_StageCostumeNumber)
     builder.addDropdownField("NUMBER_NAME", "number");
     builder.captureBlockReturnValue();
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     stage->setCostumeIndex(2);
     builder.run();
@@ -2072,6 +2292,9 @@ TEST_F(LooksBlocksTest, CostumeNumberName_StageCostumeName)
     builder.addDropdownField("NUMBER_NAME", "name");
     builder.captureBlockReturnValue();
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     stage->setCostumeIndex(2);
     builder.run();
@@ -2100,6 +2323,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropToAndWait_NoBackdrops)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -2131,6 +2357,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropToAndWait_BackdropName)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -2170,6 +2399,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropToAndWait_InvalidBackdropName)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -2216,6 +2448,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropToAndWait_NextBackdrop)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -2266,6 +2501,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropToAndWait_NextBackdropExists)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -2310,6 +2548,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropToAndWait_PreviousBackdrop)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -2360,6 +2601,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropToAndWait_PreviousBackdropExists)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -2404,6 +2648,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropToAndWait_RandomBackdrop)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -2454,6 +2701,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropToAndWait_RandomBackdropExists)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -2498,6 +2748,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropToAndWait_NumberIndex)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -2537,6 +2790,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropToAndWait_PositiveOutOfRangeNumberIndex)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -2576,6 +2832,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropToAndWait_NegativeOutOfRangeNumberIndex)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -2619,6 +2878,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropToAndWait_InvalidNumberIndex)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -2662,6 +2924,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropToAndWait_StringIndex)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -2701,6 +2966,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropToAndWait_StringIndexExists)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -2732,6 +3000,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropToAndWait_OutOfRangeStringIndex)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -2771,6 +3042,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropToAndWait_WhitespaceString)
     builder.addBlock("looks_switchbackdroptoandwait");
     builder.addValueInput("BACKDROP", "   ");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     stage->setCostumeIndex(2);
     builder.run();
@@ -2798,6 +3072,9 @@ TEST_F(LooksBlocksTest, SwitchBackdropToAndWait_Stage)
 
     Compiler compiler(&m_engineMock, stage.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(stage.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(stage.get(), &m_engineMock, &script);
@@ -2838,6 +3115,9 @@ TEST_F(LooksBlocksTest, NextBackdrop_Sprite)
 
     builder.addBlock("looks_nextbackdrop");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     sprite->setCostumeIndex(0);
     stage->setCostumeIndex(0);
@@ -2868,6 +3148,9 @@ TEST_F(LooksBlocksTest, NextBackdrop_Stage)
 
     builder.addBlock("looks_nextbackdrop");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     stage->setCostumeIndex(0);
     builder.run();

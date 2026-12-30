@@ -11,106 +11,186 @@ class AbsTest : public testing::Test
 
 TEST_F(AbsTest, PositiveFour)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, false, 4.0).toDouble(), 4.0);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, false, 4.0);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 4.0);
 }
 
 TEST_F(AbsTest, PositiveFour_Const)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, true, 4.0).toDouble(), 4.0);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, true, 4.0);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 4.0);
 }
 
 TEST_F(AbsTest, PositiveDecimal)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, false, 3.2).toDouble(), 3.2);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, false, 3.2);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 3.2);
 }
 
 TEST_F(AbsTest, PositiveDecimal_Const)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, true, 3.2).toDouble(), 3.2);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, true, 3.2);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 3.2);
 }
 
 TEST_F(AbsTest, NegativeTwo)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, false, -2.0).toDouble(), 2.0);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, false, -2.0);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 2.0);
 }
 
 TEST_F(AbsTest, NegativeTwo_Const)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, true, -2.0).toDouble(), 2.0);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, true, -2.0);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 2.0);
 }
 
 TEST_F(AbsTest, NegativeDecimalTwoPointFive)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, false, -2.5).toDouble(), 2.5);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, false, -2.5);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 2.5);
 }
 
 TEST_F(AbsTest, NegativeDecimalTwoPointFive_Const)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, true, -2.5).toDouble(), 2.5);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, true, -2.5);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 2.5);
 }
 
 TEST_F(AbsTest, NegativeDecimalTwoPointSix)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, false, -2.6).toDouble(), 2.6);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, false, -2.6);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 2.6);
 }
 
 TEST_F(AbsTest, NegativeDecimalTwoPointSix_Const)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, true, -2.6).toDouble(), 2.6);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, true, -2.6);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 2.6);
 }
 
 TEST_F(AbsTest, PositiveZero)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, false, 0.0).toDouble(), 0.0);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, false, 0.0);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 0.0);
 }
 
 TEST_F(AbsTest, PositiveZero_Const)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, true, 0.0).toDouble(), 0.0);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, true, 0.0);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 0.0);
 }
 
 TEST_F(AbsTest, NegativeZero)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, false, -0.0).toDouble(), 0.0);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, false, -0.0);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 0.0);
 }
 
 TEST_F(AbsTest, NegativeZero_Const)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, true, -0.0).toDouble(), 0.0);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, true, -0.0);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 0.0);
 }
 
 TEST_F(AbsTest, PositiveInfinity)
 {
     static const double inf = std::numeric_limits<double>::infinity();
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, false, inf).toDouble(), inf);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, false, inf);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), inf);
 }
 
 TEST_F(AbsTest, PositiveInfinity_Const)
 {
     static const double inf = std::numeric_limits<double>::infinity();
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, true, inf).toDouble(), inf);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, true, inf);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), inf);
 }
 
 TEST_F(AbsTest, NegativeInfinity)
 {
     static const double inf = std::numeric_limits<double>::infinity();
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, false, -inf).toDouble(), inf);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, false, -inf);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), inf);
 }
 
 TEST_F(AbsTest, NegativeInfinity_Const)
 {
     static const double inf = std::numeric_limits<double>::infinity();
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, true, -inf).toDouble(), inf);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, true, -inf);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), inf);
 }
 
 TEST_F(AbsTest, NaN)
 {
     static const double nan = std::numeric_limits<double>::quiet_NaN();
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, false, nan).toDouble(), 0);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, false, nan);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 0);
 }
 
 TEST_F(AbsTest, NaN_Const)
 {
     static const double nan = std::numeric_limits<double>::quiet_NaN();
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, true, nan).toDouble(), 0);
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::Abs, true, nan);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toDouble(), 0);
 }

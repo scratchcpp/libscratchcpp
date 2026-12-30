@@ -86,6 +86,9 @@ TEST_F(SensingBlocksTest, TouchingObject_Sprite_CompileTime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -120,6 +123,9 @@ TEST_F(SensingBlocksTest, TouchingObject_Sprite_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -155,6 +161,9 @@ TEST_F(SensingBlocksTest, TouchingObject_Stage_CompileTime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -184,6 +193,9 @@ TEST_F(SensingBlocksTest, TouchingObject_Stage_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -213,6 +225,9 @@ TEST_F(SensingBlocksTest, TouchingObject_Mouse_CompileTime)
     EXPECT_CALL(m_engineMock, targetAt).Times(0);
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -251,6 +266,9 @@ TEST_F(SensingBlocksTest, TouchingObject_Mouse_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -289,6 +307,9 @@ TEST_F(SensingBlocksTest, TouchingObject_Edge_CompileTime)
     EXPECT_CALL(m_engineMock, targetAt).Times(0);
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -327,6 +348,9 @@ TEST_F(SensingBlocksTest, TouchingObject_Edge_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -365,6 +389,9 @@ TEST_F(SensingBlocksTest, TouchingObject_Invalid_CompileTime)
     EXPECT_CALL(m_engineMock, targetAt).WillRepeatedly(Return(nullptr));
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -393,6 +420,9 @@ TEST_F(SensingBlocksTest, TouchingObject_Invalid_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -416,6 +446,9 @@ TEST_F(SensingBlocksTest, TouchingColor_String)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -443,6 +476,9 @@ TEST_F(SensingBlocksTest, TouchingColor_Number)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -471,6 +507,9 @@ TEST_F(SensingBlocksTest, ColorIsTouchingColor_StringNumber)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -499,6 +538,9 @@ TEST_F(SensingBlocksTest, ColorIsTouchingColor_NumberString)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -531,6 +573,9 @@ TEST_F(SensingBlocksTest, DistanceTo_Sprite_CompileTime)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -565,6 +610,9 @@ TEST_F(SensingBlocksTest, DistanceTo_Sprite_Runtime)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -599,6 +647,9 @@ TEST_F(SensingBlocksTest, DistanceTo_Sprite_FromStage)
     EXPECT_CALL(m_engineMock, targetAt(3)).WillRepeatedly(Return(&targetSprite));
     Compiler compiler(&m_engineMock, stage.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(stage.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(stage.get(), &m_engineMock, &script);
@@ -628,6 +679,9 @@ TEST_F(SensingBlocksTest, DistanceTo_Stage_CompileTime)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -656,6 +710,9 @@ TEST_F(SensingBlocksTest, DistanceTo_Stage_Runtime)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -682,6 +739,9 @@ TEST_F(SensingBlocksTest, DistanceTo_Mouse_CompileTime)
     EXPECT_CALL(m_engineMock, targetAt).Times(0);
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -713,6 +773,9 @@ TEST_F(SensingBlocksTest, DistanceTo_Mouse_Runtime)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -744,6 +807,9 @@ TEST_F(SensingBlocksTest, DistanceTo_Invalid_CompileTime)
     EXPECT_CALL(m_engineMock, targetAt).WillRepeatedly(Return(nullptr));
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -770,6 +836,9 @@ TEST_F(SensingBlocksTest, DistanceTo_Invalid_Runtime)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -804,6 +873,9 @@ TEST_F(SensingBlocksTest, AskAndWait_VisibleSprite)
 
     Compiler compiler2(m_engine, sprite.get());
     auto code2 = compiler2.compile(block2, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script2(sprite.get(), block2, m_engine);
     script2.setCode(code2);
     Thread thread2(sprite.get(), m_engine, &script2);
@@ -867,6 +939,9 @@ TEST_F(SensingBlocksTest, AskAndWait_VisibleSpriteBefore)
 
     Compiler compiler2(m_engine, sprite.get());
     auto code2 = compiler2.compile(block2, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script2(sprite.get(), block2, m_engine);
     script2.setCode(code2);
     Thread thread2(sprite.get(), m_engine, &script2);
@@ -926,6 +1001,9 @@ TEST_F(SensingBlocksTest, AskAndWait_InvisibleSprite)
 
     Compiler compiler2(m_engine, sprite.get());
     auto code2 = compiler2.compile(block2, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script2(sprite.get(), block2, m_engine);
     script2.setCode(code2);
     Thread thread2(sprite.get(), m_engine, &script2);
@@ -986,6 +1064,9 @@ TEST_F(SensingBlocksTest, AskAndWait_InvisibleSpriteBefore)
 
     Compiler compiler2(m_engine, sprite.get());
     auto code2 = compiler2.compile(block2, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script2(sprite.get(), block2, m_engine);
     script2.setCode(code2);
     Thread thread2(sprite.get(), m_engine, &script2);
@@ -1047,6 +1128,9 @@ TEST_F(SensingBlocksTest, AskAndWait_Stage)
 
     Compiler compiler2(m_engine, stage.get());
     auto code2 = compiler2.compile(block2, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script2(stage.get(), block2, m_engine);
     script2.setCode(code2);
     Thread thread2(stage.get(), m_engine, &script2);
@@ -1111,6 +1195,9 @@ TEST_F(SensingBlocksTest, AskAndWait_MultipleQuestions)
 
     Compiler compiler2(m_engine, sprite.get());
     auto code2 = compiler2.compile(block2, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script2(sprite.get(), block2, m_engine);
     script2.setCode(code2);
     Thread thread2(sprite.get(), m_engine, &script2);
@@ -1170,6 +1257,9 @@ TEST_F(SensingBlocksTest, AskAndWait_KillThread)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread1(sprite.get(), &m_engineMock, &script);
@@ -1215,6 +1305,9 @@ TEST_F(SensingBlocksTest, KeyPressed_Space)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1242,6 +1335,9 @@ TEST_F(SensingBlocksTest, KeyPressed_M)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1268,6 +1364,9 @@ TEST_F(SensingBlocksTest, MouseDown)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1294,6 +1393,9 @@ TEST_F(SensingBlocksTest, MouseX)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1315,6 +1417,9 @@ TEST_F(SensingBlocksTest, MouseY)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1334,6 +1439,9 @@ TEST_F(SensingBlocksTest, SetDragMode_Draggable)
     builder.addBlock("sensing_setdragmode");
     builder.addDropdownField("DRAG_MODE", "draggable");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder.run();
     ASSERT_TRUE(sprite->draggable());
@@ -1351,6 +1459,9 @@ TEST_F(SensingBlocksTest, SetDragMode_NotDraggable)
     builder.addBlock("sensing_setdragmode");
     builder.addDropdownField("DRAG_MODE", "not draggable");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder.run();
     ASSERT_FALSE(sprite->draggable());
@@ -1368,6 +1479,9 @@ TEST_F(SensingBlocksTest, SetDragMode_Invalid)
     builder.addBlock("sensing_setdragmode");
     builder.addDropdownField("DRAG_MODE", "lorem ipsum");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder.run();
     ASSERT_TRUE(sprite->draggable());
@@ -1386,6 +1500,9 @@ TEST_F(SensingBlocksTest, SetDragMode_Stage)
     builder.addBlock("sensing_setdragmode");
     builder.addDropdownField("DRAG_MODE", "draggable");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder.run();
 }
@@ -1400,6 +1517,9 @@ TEST_F(SensingBlocksTest, Loudness)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1420,6 +1540,9 @@ TEST_F(SensingBlocksTest, Loud_Below)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1440,6 +1563,9 @@ TEST_F(SensingBlocksTest, Loud_Equal)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1460,6 +1586,9 @@ TEST_F(SensingBlocksTest, Loud_Above)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1483,6 +1612,9 @@ TEST_F(SensingBlocksTest, Timer)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1506,6 +1638,9 @@ TEST_F(SensingBlocksTest, ResetTimer)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1534,6 +1669,9 @@ TEST_F(SensingBlocksTest, Of_XPositionOfSprite_CompileTime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1565,6 +1703,9 @@ TEST_F(SensingBlocksTest, Of_XPositionOfSprite_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1596,6 +1737,9 @@ TEST_F(SensingBlocksTest, Of_YPositionOfSprite_CompileTime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1627,6 +1771,9 @@ TEST_F(SensingBlocksTest, Of_YPositionOfSprite_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1657,6 +1804,9 @@ TEST_F(SensingBlocksTest, Of_DirectionOfSprite_CompileTime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1687,6 +1837,9 @@ TEST_F(SensingBlocksTest, Of_DirectionOfSprite_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1719,6 +1872,9 @@ TEST_F(SensingBlocksTest, Of_CostumeNumberOfSprite_CompileTime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1751,6 +1907,9 @@ TEST_F(SensingBlocksTest, Of_CostumeNumberOfSprite_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1783,6 +1942,9 @@ TEST_F(SensingBlocksTest, Of_CostumeNameOfSprite_CompileTime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1817,6 +1979,9 @@ TEST_F(SensingBlocksTest, Of_CostumeNameOfSprite_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1849,6 +2014,9 @@ TEST_F(SensingBlocksTest, Of_SizeOfSprite_CompileTime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1879,6 +2047,9 @@ TEST_F(SensingBlocksTest, Of_SizeOfSprite_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1909,6 +2080,9 @@ TEST_F(SensingBlocksTest, Of_VolumeOfTarget_CompileTime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1939,6 +2113,9 @@ TEST_F(SensingBlocksTest, Of_VolumeOfTarget_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -1974,6 +2151,9 @@ TEST_F(SensingBlocksTest, Of_VariableOfTarget_CompileTime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2009,6 +2189,9 @@ TEST_F(SensingBlocksTest, Of_VariableOfTarget_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2054,6 +2237,9 @@ TEST_F(SensingBlocksTest, Of_BackdropNumberOfStage_CompileTime)
     EXPECT_CALL(m_engineMock, stage()).WillRepeatedly(Return(&stage));
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2087,6 +2273,9 @@ TEST_F(SensingBlocksTest, Of_BackdropNumberOfStage_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2122,6 +2311,9 @@ TEST_F(SensingBlocksTest, Of_BackdropNameOfStage_CompileTime)
     EXPECT_CALL(m_engineMock, stage()).WillRepeatedly(Return(&stage));
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2157,6 +2349,9 @@ TEST_F(SensingBlocksTest, Of_BackdropNameOfStage_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2187,6 +2382,9 @@ TEST_F(SensingBlocksTest, Of_InvalidTarget_CompileTime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2214,6 +2412,9 @@ TEST_F(SensingBlocksTest, Of_InvalidTarget_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2243,6 +2444,9 @@ TEST_F(SensingBlocksTest, Of_InvalidProperty_Sprite_CompileTime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2272,6 +2476,9 @@ TEST_F(SensingBlocksTest, Of_InvalidProperty_Sprite_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2301,6 +2508,9 @@ TEST_F(SensingBlocksTest, Of_InvalidProperty_Stage_CompileTime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2330,6 +2540,9 @@ TEST_F(SensingBlocksTest, Of_InvalidProperty_Stage_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2360,6 +2573,9 @@ TEST_F(SensingBlocksTest, Of_Invalid_XPositionOfStage_CompileTime)
     EXPECT_CALL(m_engineMock, stage()).WillRepeatedly(Return(&stage));
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2389,6 +2605,9 @@ TEST_F(SensingBlocksTest, Of_Invalid_DirectionOfStage_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2424,6 +2643,9 @@ TEST_F(SensingBlocksTest, Of_Invalid_CostumeNumberOfStage_CompileTime)
     EXPECT_CALL(m_engineMock, stage()).WillRepeatedly(Return(&stage));
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2457,6 +2679,9 @@ TEST_F(SensingBlocksTest, Of_Invalid_CostumeNameOfStage_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2492,6 +2717,9 @@ TEST_F(SensingBlocksTest, Of_Invalid_BackdropNameOfSprite_CompileTime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2526,6 +2754,9 @@ TEST_F(SensingBlocksTest, Of_Invalid_BackdropNumberOfSprite_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2563,6 +2794,9 @@ TEST_F(SensingBlocksTest, Of_PreferPropertiesOverVariables_CompileTime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2600,6 +2834,9 @@ TEST_F(SensingBlocksTest, Of_PreferPropertiesOverVariables_Runtime)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2622,6 +2859,9 @@ TEST_F(SensingBlocksTest, Current_Year)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2644,6 +2884,9 @@ TEST_F(SensingBlocksTest, Current_Month)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2666,6 +2909,9 @@ TEST_F(SensingBlocksTest, Current_Date)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2688,6 +2934,9 @@ TEST_F(SensingBlocksTest, Current_DayOfWeek)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2710,6 +2959,9 @@ TEST_F(SensingBlocksTest, Current_Hour)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2732,6 +2984,9 @@ TEST_F(SensingBlocksTest, Current_Minute)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2754,6 +3009,9 @@ TEST_F(SensingBlocksTest, Current_Second)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2776,6 +3034,9 @@ TEST_F(SensingBlocksTest, Current_Invalid)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);
@@ -2795,6 +3056,9 @@ TEST_F(SensingBlocksTest, DaysSince2000)
 
     Compiler compiler(&m_engineMock, targetMock.get());
     auto code = compiler.compile(block, Compiler::CodeType::Reporter);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(targetMock.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(targetMock.get(), &m_engineMock, &script);

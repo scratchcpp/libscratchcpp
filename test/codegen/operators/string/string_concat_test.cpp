@@ -11,30 +11,54 @@ class StringConcatTest : public testing::Test
 
 TEST_F(StringConcatTest, HelloWorld)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::StringConcat, false, "Hello ", "world").toString(), "Hello world");
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::StringConcat, false, "Hello ", "world");
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toString(), "Hello world");
 }
 
 TEST_F(StringConcatTest, HelloWorld_Const)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::StringConcat, true, "Hello ", "world").toString(), "Hello world");
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::StringConcat, true, "Hello ", "world");
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toString(), "Hello world");
 }
 
 TEST_F(StringConcatTest, AbcDef)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::StringConcat, false, "abc", "def").toString(), "abcdef");
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::StringConcat, false, "abc", "def");
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toString(), "abcdef");
 }
 
 TEST_F(StringConcatTest, AbcDef_Const)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::StringConcat, true, "abc", "def").toString(), "abcdef");
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::StringConcat, true, "abc", "def");
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toString(), "abcdef");
 }
 
 TEST_F(StringConcatTest, UnicodeStrings)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::StringConcat, false, "ábč", "ďéfgh").toString(), "ábčďéfgh");
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::StringConcat, false, "ábč", "ďéfgh");
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toString(), "ábčďéfgh");
 }
 
 TEST_F(StringConcatTest, UnicodeStrings_Const)
 {
-    ASSERT_EQ(m_utils.getOpResult(CodeGenTestUtils::OpType::StringConcat, true, "ábč", "ďéfgh").toString(), "ábčďéfgh");
+    const auto result = m_utils.getOpResult(CodeGenTestUtils::OpType::StringConcat, true, "ábč", "ďéfgh");
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+    ASSERT_EQ(result.toString(), "ábčďéfgh");
 }

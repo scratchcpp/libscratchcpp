@@ -29,6 +29,10 @@ class OperatorBlocksTest : public testing::Test
             m_extension = std::make_unique<OperatorBlocks>();
             m_engine = m_project.engine().get();
             m_extension->registerBlocks(m_engine);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+            // Exporting generated scripts needs the engine's target list.
+            ON_CALL(m_engineMock, targets()).WillByDefault(testing::ReturnRef(m_engine->targets()));
+#endif
             registerBlocks(m_engine, m_extension.get());
         }
 
@@ -50,6 +54,9 @@ TEST_F(OperatorBlocksTest, Add)
     builder.captureBlockReturnValue();
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 
     List *valueList = builder.capturedValues();
@@ -69,6 +76,9 @@ TEST_F(OperatorBlocksTest, Subtract)
     builder.captureBlockReturnValue();
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 
     List *valueList = builder.capturedValues();
@@ -88,6 +98,9 @@ TEST_F(OperatorBlocksTest, Multiply)
     builder.captureBlockReturnValue();
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 
     List *valueList = builder.capturedValues();
@@ -107,6 +120,9 @@ TEST_F(OperatorBlocksTest, Divide)
     builder.captureBlockReturnValue();
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 
     List *valueList = builder.capturedValues();
@@ -143,6 +159,9 @@ TEST_F(OperatorBlocksTest, Random)
 
     Compiler compiler(&m_engineMock, target.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(target.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(target.get(), &m_engineMock, &script);
@@ -185,6 +204,9 @@ TEST_F(OperatorBlocksTest, Lt)
     builder.captureBlockReturnValue();
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 
     List *valueList = builder.capturedValues();
@@ -216,6 +238,9 @@ TEST_F(OperatorBlocksTest, Equals)
     builder.captureBlockReturnValue();
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 
     List *valueList = builder.capturedValues();
@@ -247,6 +272,9 @@ TEST_F(OperatorBlocksTest, Gt)
     builder.captureBlockReturnValue();
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 
     List *valueList = builder.capturedValues();
@@ -283,6 +311,9 @@ TEST_F(OperatorBlocksTest, And)
     builder.captureBlockReturnValue();
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 
     List *valueList = builder.capturedValues();
@@ -320,6 +351,9 @@ TEST_F(OperatorBlocksTest, Or)
     builder.captureBlockReturnValue();
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 
     List *valueList = builder.capturedValues();
@@ -345,6 +379,9 @@ TEST_F(OperatorBlocksTest, Not)
     builder.captureBlockReturnValue();
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 
     List *valueList = builder.capturedValues();
@@ -370,6 +407,9 @@ TEST_F(OperatorBlocksTest, Join)
     builder.captureBlockReturnValue();
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 
     List *valueList = builder.capturedValues();
@@ -410,6 +450,9 @@ TEST_F(OperatorBlocksTest, LetterOf)
     builder.captureBlockReturnValue();
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 
     List *valueList = builder.capturedValues();
@@ -440,6 +483,9 @@ TEST_F(OperatorBlocksTest, Length)
     builder.captureBlockReturnValue();
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 
     List *valueList = builder.capturedValues();
@@ -496,6 +542,9 @@ TEST_F(OperatorBlocksTest, Contains)
     builder.captureBlockReturnValue();
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 
     List *valueList = builder.capturedValues();
@@ -527,6 +576,9 @@ TEST_F(OperatorBlocksTest, Mod)
     builder.captureBlockReturnValue();
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 
     List *valueList = builder.capturedValues();
@@ -550,6 +602,9 @@ TEST_F(OperatorBlocksTest, Round)
     builder.captureBlockReturnValue();
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 
     List *valueList = builder.capturedValues();
@@ -725,6 +780,9 @@ TEST_F(OperatorBlocksTest, MathOp)
     builder.captureBlockReturnValue();
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 
     List *valueList = builder.capturedValues();

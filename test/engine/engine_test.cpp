@@ -123,6 +123,9 @@ TEST(EngineTest, ClearThreadAboutToStopSignal)
 {
     Project p("3_threads.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     auto engine = p.engine();
 
     engine->start();
@@ -142,6 +145,9 @@ TEST(EngineTest, StopThreadAboutToStopSignal)
 {
     Project p("3_threads.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     auto engine = p.engine();
 
     engine->start();
@@ -164,6 +170,7 @@ TEST(EngineTest, StopSignal)
     {
         Project p("3_threads.sb3");
         ASSERT_TRUE(p.load());
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         auto engine = p.engine();
 
         engine->stopped().connect(&StopMock::stopped, &stopMock);
@@ -173,11 +180,13 @@ TEST(EngineTest, StopSignal)
 
         EXPECT_CALL(stopMock, stopped());
         engine->stop();
+#endif
     }
 
     {
         Project p("stop_all_bypass.sb3");
         ASSERT_TRUE(p.load());
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         auto engine = p.engine();
 
         engine->stopped().connect(&StopMock::stopped, &stopMock);
@@ -188,6 +197,7 @@ TEST(EngineTest, StopSignal)
 
         EXPECT_CALL(stopMock, stopped());
         engine->stop();
+#endif
     }
 }
 
@@ -245,6 +255,7 @@ TEST(EngineTest, CompileAndExecuteMonitors)
     ASSERT_EQ(m2->name(), m2->opcode());
     ASSERT_TRUE(m3->name().empty());
 
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
     // Execute the monitor blocks
     MonitorHandlerMock iface1, iface2, iface3;
     EXPECT_CALL(iface1, init);
@@ -269,6 +280,8 @@ TEST(EngineTest, CompileAndExecuteMonitors)
     EXPECT_CALL(iface2, onValueChanged);
     m2->changeValue(0);
     ASSERT_EQ(testing::internal::GetCapturedStdout(), "change 2!\n");
+
+#endif
 
     ScratchConfiguration::removeExtension(extension);
 }
@@ -341,6 +354,9 @@ TEST(EngineTest, Step)
 {
     Project p("step.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     p.start();
 
@@ -400,6 +416,9 @@ TEST(EngineTest, FpsProject)
 {
     Project p("2_frames.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     ClockMock clock;
     Engine *engine = dynamic_cast<Engine *>(p.engine().get());
@@ -484,6 +503,9 @@ TEST(EngineTest, ExecutionOrder)
 {
     Project p("execution_order.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     p.run();
 
@@ -611,6 +633,9 @@ TEST(EngineTest, WhenKeyPressed)
 {
     Project p("when_key_pressed.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     auto engine = p.engine();
 
@@ -816,6 +841,9 @@ TEST(EngineTest, MouseWheel)
 {
     Project p("mouse_wheel.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     auto engine = p.engine();
 
@@ -1018,6 +1046,9 @@ TEST(EngineTest, TargetClickScripts)
 {
     Project p("target_click_scripts.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     p.run();
 
     auto engine = p.engine();
@@ -1713,6 +1744,9 @@ TEST(EngineTest, Clones)
 {
     Project p("clones.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     p.run();
 
     auto engine = p.engine();
@@ -1758,6 +1792,9 @@ TEST(EngineTest, CloneLimit)
 {
     Project p("clone_limit.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     auto engine = p.engine();
     ASSERT_EQ(engine->cloneLimit(), 300);
     ASSERT_EQ(engine->cloneCount(), 0);
@@ -1818,6 +1855,9 @@ TEST(EngineTest, BackdropBroadcasts)
 {
     Project p("backdrop_broadcasts.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     p.run();
 
     auto engine = p.engine();
@@ -1842,6 +1882,9 @@ TEST(EngineTest, BroadcastsProject)
 {
     Project p("broadcasts.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     auto engine = p.engine();
 
@@ -1874,6 +1917,9 @@ TEST(EngineTest, StopAll)
 {
     Project p("stop_all.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     p.run();
 
     auto engine = p.engine();
@@ -1890,6 +1936,9 @@ TEST(EngineTest, StopAllBypass)
 {
     Project p("stop_all_bypass.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     auto engine = p.engine();
 
@@ -1918,6 +1967,9 @@ TEST(EngineTest, StopOtherScriptsInSprite)
 {
     Project p("stop_other_scripts_in_sprite.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     auto engine = p.engine();
 
@@ -2040,6 +2092,9 @@ TEST(EngineTest, NoCrashAfterStop)
     // Regtest for #186
     Project p("regtest_projects/186_crash_after_stop.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     p.run();
 }
 
@@ -2048,6 +2103,9 @@ TEST(EngineTest, NoCrashOnBroadcastSelfCall)
     // Regtest for #256
     Project p("regtest_projects/256_broadcast_self_call_crash.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     p.run();
 }
 
@@ -2056,6 +2114,9 @@ TEST(EngineTest, NoRefreshWhenCallingRunningBroadcast)
     // Regtest for #257
     Project p("regtest_projects/257_double_broadcast_stop.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     p.run();
 
     auto engine = p.engine();
@@ -2076,6 +2137,9 @@ TEST(EngineTest, NoStopWhenCallingRunningBroadcastFromCustomBlock)
     // Regtest for #257
     Project p("regtest_projects/277_custom_block_call_running_broadcast_stop.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     p.run();
 
     auto engine = p.engine();
@@ -2095,6 +2159,9 @@ TEST(EngineTest, ResetRunningHats)
     // Regtest for #395
     Project p("regtest_projects/395_reset_running_hats.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     auto engine = p.engine();
 
@@ -2125,6 +2192,9 @@ TEST(EngineTest, StopBeforeStarting)
     // Regtest for #394
     Project p("regtest_projects/394_stop_before_starting.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     auto engine = p.engine();
 
@@ -2216,6 +2286,9 @@ TEST(EngineTest, AlwaysStopCloneThreads)
     // Regtest for #547
     Project p("regtest_projects/547_stop_clone_threads_in_stop_all.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     auto engine = p.engine();
 
@@ -2233,6 +2306,9 @@ TEST(EngineTest, DuplicateVariableOrListIDs)
     // Regtest for #567
     Project p("regtest_projects/567_duplicate_variable_list_id.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     auto engine = p.engine();
 
@@ -2250,6 +2326,9 @@ TEST(EngineTest, BroadcastStopsWaitBlocks)
     // Regtest for #563
     Project p("regtest_projects/563_broadcast_stops_wait_blocks.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     auto engine = p.engine();
 
@@ -2269,6 +2348,9 @@ TEST(EngineTest, BroadcastAndWaitCaseInsensitive)
     // Regtest for #578
     Project p("regtest_projects/578_broadcast_and_wait_case_insensitive.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     auto engine = p.engine();
 
@@ -2286,6 +2368,9 @@ TEST(EngineTest, CloneScriptsAreStoppedFromProcedureDeletingTheClone)
     // Regtest for #660
     Project p("regtest_projects/660_stop_script_from_procedure_clone.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     auto engine = p.engine();
 
@@ -2303,6 +2388,9 @@ TEST(EngineTest, ScriptsAreNotStoppedFromProcedureStoppingTheProcedureScript)
     // Regtest for #660
     Project p("regtest_projects/660_stop_script_from_procedure_stop_this_script.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     auto engine = p.engine();
 
@@ -2320,6 +2408,9 @@ TEST(EngineTest, ScriptsAreNotStoppedFromProcedureStoppingOtherScripts)
     // Regtest for #660
     Project p("regtest_projects/660_stop_script_from_procedure_stop_other_scripts.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     auto engine = p.engine();
 
@@ -2337,6 +2428,9 @@ TEST(EngineTest, ScriptsAreStoppedFromProcedureStoppingAll)
     // Regtest for #660
     Project p("regtest_projects/660_stop_script_from_procedure_stop_all.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     auto engine = p.engine();
 
@@ -2354,6 +2448,9 @@ TEST(EngineTest, ScriptsAreStoppedFromProcedureStoppingAll_NonWarp)
     // Regtest for #660
     Project p("regtest_projects/660_stop_script_from_procedure_stop_all_non_warp.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     auto engine = p.engine();
 
@@ -2371,6 +2468,9 @@ TEST(EngineTest, ScriptsAreStoppedFromProcedureStoppingAll_Nested)
     // Regtest for #660
     Project p("regtest_projects/660_stop_script_from_procedure_stop_all_nested.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     auto engine = p.engine();
 
@@ -2388,6 +2488,9 @@ TEST(EngineTest, NoStringStackRaceConditionInRecursiveProcedures)
     // Regtest for #704
     Project p("regtest_projects/704_string_stack_race_condition.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     auto engine = p.engine();
 
@@ -2405,6 +2508,9 @@ TEST(EngineTest, NoStaleStringStackInNonWarpProceduresWithArguments)
     // Regtest for #704
     Project p("regtest_projects/704_string_stack_with_procedure_arguments.sb3");
     ASSERT_TRUE(p.load());
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     auto engine = p.engine();
 

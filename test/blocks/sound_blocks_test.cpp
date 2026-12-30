@@ -28,6 +28,10 @@ class SoundBlocksTest : public testing::Test
             m_extension = std::make_unique<SoundBlocks>();
             m_engine = m_project.engine().get();
             m_extension->registerBlocks(m_engine);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+            // Exporting generated scripts needs the engine's target list.
+            ON_CALL(m_engineMock, targets()).WillByDefault(testing::ReturnRef(m_engine->targets()));
+#endif
             m_extension->onInit(m_engine);
 
             SoundPrivate::setAudioOutput(&m_outputMock);
@@ -50,6 +54,9 @@ TEST_F(SoundBlocksTest, Play_NoSounds)
     builder.addBlock("sound_play");
     builder.addDropdownInput("SOUND_MENU", "pop");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 }
 
@@ -69,6 +76,9 @@ TEST_F(SoundBlocksTest, Play_InvalidSoundName)
     builder.addBlock("sound_play");
     builder.addDropdownInput("SOUND_MENU", "meow");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     EXPECT_CALL(*player1, start).Times(0);
     EXPECT_CALL(*player2, start).Times(0);
@@ -95,6 +105,9 @@ TEST_F(SoundBlocksTest, Play_SoundName)
     builder.addBlock("sound_play");
     builder.addDropdownInput("SOUND_MENU", "meow");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     EXPECT_CALL(*player1, start).Times(0);
     EXPECT_CALL(*player2, start());
@@ -122,6 +135,9 @@ TEST_F(SoundBlocksTest, Play_NumberIndex)
     builder.addBlock("sound_play");
     builder.addValueInput("SOUND_MENU", 3);
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     EXPECT_CALL(*player1, start).Times(0);
     EXPECT_CALL(*player2, start).Times(0);
@@ -149,6 +165,9 @@ TEST_F(SoundBlocksTest, Play_PositiveOutOfRangeNumberIndex)
     builder.addBlock("sound_play");
     builder.addValueInput("SOUND_MENU", 4);
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     EXPECT_CALL(*player1, start());
     EXPECT_CALL(*player2, start).Times(0);
@@ -176,6 +195,9 @@ TEST_F(SoundBlocksTest, Play_NegativeOutOfRangeNumberIndex)
     builder.addBlock("sound_play");
     builder.addValueInput("SOUND_MENU", -4);
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     EXPECT_CALL(*player1, start).Times(0);
     EXPECT_CALL(*player2, start());
@@ -207,6 +229,9 @@ TEST_F(SoundBlocksTest, Play_InvalidNumberIndex)
     builder.addBlock("sound_play");
     builder.addValueInput("SOUND_MENU", -std::numeric_limits<double>::infinity());
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     EXPECT_CALL(*player1, start).Times(0);
     EXPECT_CALL(*player2, start).Times(0);
@@ -234,6 +259,9 @@ TEST_F(SoundBlocksTest, Play_StringIndex)
     builder.addBlock("sound_play");
     builder.addValueInput("SOUND_MENU", "3");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     EXPECT_CALL(*player1, start).Times(0);
     EXPECT_CALL(*player2, start).Times(0);
@@ -261,6 +289,9 @@ TEST_F(SoundBlocksTest, Play_StringIndexExists)
     builder.addBlock("sound_play");
     builder.addValueInput("SOUND_MENU", "3");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     EXPECT_CALL(*player1, start).Times(0);
     EXPECT_CALL(*player2, start());
@@ -288,6 +319,9 @@ TEST_F(SoundBlocksTest, Play_OutOfRangeStringIndex)
     builder.addBlock("sound_play");
     builder.addValueInput("SOUND_MENU", "+7.0");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     EXPECT_CALL(*player1, start());
     EXPECT_CALL(*player2, start).Times(0);
@@ -313,6 +347,9 @@ TEST_F(SoundBlocksTest, Play_WhitespaceString)
     builder.addBlock("sound_play");
     builder.addValueInput("SOUND_MENU", "   ");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     EXPECT_CALL(*player1, start).Times(0);
     EXPECT_CALL(*player2, start).Times(0);
@@ -335,6 +372,9 @@ TEST_F(SoundBlocksTest, Play_Stage)
     builder.addBlock("sound_play");
     builder.addDropdownInput("SOUND_MENU", "test");
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     EXPECT_CALL(*player1, start());
     EXPECT_CALL(*player2, start).Times(0);
@@ -352,6 +392,9 @@ TEST_F(SoundBlocksTest, PlayUntilDone_NoSounds)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -379,6 +422,9 @@ TEST_F(SoundBlocksTest, PlayUntilDone_InvalidSoundName)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -412,6 +458,9 @@ TEST_F(SoundBlocksTest, PlayUntilDone_SoundName)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -455,6 +504,9 @@ TEST_F(SoundBlocksTest, PlayUntilDone_KillWaitingThread)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -497,6 +549,9 @@ TEST_F(SoundBlocksTest, PlayUntilDone_StopWaitingSound)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -538,6 +593,9 @@ TEST_F(SoundBlocksTest, PlayUntilDone_NumberIndex)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -577,6 +635,9 @@ TEST_F(SoundBlocksTest, PlayUntilDone_PositiveOutOfRangeNumberIndex)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -616,6 +677,9 @@ TEST_F(SoundBlocksTest, PlayUntilDone_NegativeOutOfRangeNumberIndex)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -659,6 +723,9 @@ TEST_F(SoundBlocksTest, PlayUntilDone_InvalidNumberIndex)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -693,6 +760,9 @@ TEST_F(SoundBlocksTest, PlayUntilDone_StringIndex)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -732,6 +802,9 @@ TEST_F(SoundBlocksTest, PlayUntilDone_StringIndexExists)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -771,6 +844,9 @@ TEST_F(SoundBlocksTest, PlayUntilDone_OutOfRangeStringIndex)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -808,6 +884,9 @@ TEST_F(SoundBlocksTest, PlayUntilDone_WhitespaceString)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -837,6 +916,9 @@ TEST_F(SoundBlocksTest, PlayUntilDone_Stage)
 
     Compiler compiler(&m_engineMock, stage.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(stage.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(stage.get(), &m_engineMock, &script);
@@ -862,6 +944,9 @@ TEST_F(SoundBlocksTest, StopAllSounds_Sprite)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -880,6 +965,9 @@ TEST_F(SoundBlocksTest, StopAllSounds_Stage)
 
     Compiler compiler(&m_engineMock, stage.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(stage.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(stage.get(), &m_engineMock, &script);
@@ -900,6 +988,9 @@ TEST_F(SoundBlocksTest, SetEffectTo_Invalid)
 
     Compiler compiler(&m_engineMock, target.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(target.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(target.get(), &m_engineMock, &script);
@@ -920,6 +1011,9 @@ TEST_F(SoundBlocksTest, SetEffectTo_Pitch)
 
     Compiler compiler(&m_engineMock, target.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(target.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(target.get(), &m_engineMock, &script);
@@ -940,6 +1034,9 @@ TEST_F(SoundBlocksTest, SetEffectTo_Pan)
 
     Compiler compiler(&m_engineMock, target.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(target.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(target.get(), &m_engineMock, &script);
@@ -960,6 +1057,9 @@ TEST_F(SoundBlocksTest, ChangeEffectBy_Invalid)
 
     Compiler compiler(&m_engineMock, target.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(target.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(target.get(), &m_engineMock, &script);
@@ -981,6 +1081,9 @@ TEST_F(SoundBlocksTest, ChangeEffectBy_Pitch)
 
     Compiler compiler(&m_engineMock, target.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(target.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(target.get(), &m_engineMock, &script);
@@ -1002,6 +1105,9 @@ TEST_F(SoundBlocksTest, ChangeEffectBy_Pan)
 
     Compiler compiler(&m_engineMock, target.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(target.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(target.get(), &m_engineMock, &script);
@@ -1021,6 +1127,9 @@ TEST_F(SoundBlocksTest, ClearEffects)
 
     Compiler compiler(&m_engineMock, target.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(target.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(target.get(), &m_engineMock, &script);
@@ -1039,6 +1148,9 @@ TEST_F(SoundBlocksTest, ChangeVolumeBy_Sprite)
     builder.addBlock("sound_changevolumeby");
     builder.addValueInput("VOLUME", 65.2);
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     sprite->setVolume(1.9);
     builder.run();
@@ -1054,6 +1166,9 @@ TEST_F(SoundBlocksTest, ChangeVolumeBy_Stage)
     builder.addBlock("sound_changevolumeby");
     builder.addValueInput("VOLUME", -38.4);
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     stage->setVolume(78.5);
     builder.run();
@@ -1069,6 +1184,9 @@ TEST_F(SoundBlocksTest, SetVolumeTo_Sprite)
     builder.addBlock("sound_setvolumeto");
     builder.addValueInput("VOLUME", 65.2);
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     sprite->setVolume(1.9);
     builder.run();
@@ -1084,6 +1202,9 @@ TEST_F(SoundBlocksTest, SetVolumeTo_Stage)
     builder.addBlock("sound_setvolumeto");
     builder.addValueInput("VOLUME", 38.4);
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     stage->setVolume(78.5);
     builder.run();
@@ -1099,6 +1220,9 @@ TEST_F(SoundBlocksTest, Volume_Sprite)
     builder.addBlock("sound_volume");
     builder.captureBlockReturnValue();
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     sprite->setVolume(1.9);
     builder.run();
@@ -1118,6 +1242,9 @@ TEST_F(SoundBlocksTest, Volume_Stage)
     builder.addBlock("sound_volume");
     builder.captureBlockReturnValue();
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     stage->setVolume(43.7);
     builder.run();

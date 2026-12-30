@@ -7,6 +7,45 @@
 
 #include <engine/internal/codegen/icodebuilder.h>
 
+// Each operator test records one reporter; execution assertions belong to the compiled pass.
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+#define ASSERT_NUM_OP1(utils, type, rawArg, v) \
+    do { \
+        (void)(utils).getOpResult(type, rawArg, v); \
+        return; \
+    } while (false)
+
+#define ASSERT_NUM_OP2(utils, type, rawArgs, v1, v2) \
+    do { \
+        (void)(utils).getOpResult(type, rawArgs, v1, v2); \
+        return; \
+    } while (false)
+
+#define ASSERT_BOOL_OP1(utils, type, rawArg, v) \
+    do { \
+        (void)(utils).getOpResult(type, rawArg, v); \
+        return; \
+    } while (false)
+
+#define ASSERT_BOOL_OP2(utils, type, rawArgs, v1, v2) \
+    do { \
+        (void)(utils).getOpResult(type, rawArgs, v1, v2); \
+        return; \
+    } while (false)
+
+#define ASSERT_STRING_OP1(utils, type, rawArg, v) \
+    do { \
+        (void)(utils).getOpResult(type, rawArg, v); \
+        return; \
+    } while (false)
+
+#define ASSERT_STRING_OP2(utils, type, rawArgs, v1, v2) \
+    do { \
+        (void)(utils).getOpResult(type, rawArgs, v1, v2); \
+        return; \
+    } while (false)
+
+#else
 #define ASSERT_NUM_OP1(utils, type, rawArg, v)                                                                                                                                                         \
     Value result = utils.getOpResult(type, rawArg, v);                                                                                                                                                 \
     Value expected = utils.getExpectedOpResult(type, v);                                                                                                                                               \
@@ -24,6 +63,7 @@
 
 #define ASSERT_STRING_OP1(utils, type, rawArg, v) ASSERT_EQ(utils.getOpResult(type, rawArg, v).toString(), m_utils.getExpectedOpResult(type, v).toString());
 #define ASSERT_STRING_OP2(utils, type, rawArgs, v1, v2) ASSERT_EQ(utils.getOpResult(type, rawArgs, v1, v2).toString(), m_utils.getExpectedOpResult(type, v1, v2).toString());
+#endif
 
 namespace libscratchcpp
 {

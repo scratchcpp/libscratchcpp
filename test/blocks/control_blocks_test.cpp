@@ -58,6 +58,7 @@ TEST_F(ControlBlocksTest, Forever)
         builder.addObscuredInput("SUBSTACK", substack);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         m_engine->start();
 
         for (int i = 0; i < 2; i++) {
@@ -66,6 +67,7 @@ TEST_F(ControlBlocksTest, Forever)
             ASSERT_EQ(testing::internal::GetCapturedStdout().substr(0, 10), "test\ntest\n");
             ASSERT_TRUE(m_engine->isRunning());
         }
+#endif
     }
 
     m_engine->clear();
@@ -76,12 +78,14 @@ TEST_F(ControlBlocksTest, Forever)
         builder.addBlock("control_forever");
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         m_engine->start();
 
         for (int i = 0; i < 2; i++) {
             m_engine->step();
             ASSERT_TRUE(m_engine->isRunning());
         }
+#endif
     }
 }
 
@@ -103,10 +107,12 @@ TEST_F(ControlBlocksTest, Repeat)
         builder.addNullObscuredInput("TIMES");
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
 
         testing::internal::CaptureStdout();
         builder.run();
         ASSERT_EQ(testing::internal::GetCapturedStdout(), "test\ntest\ntest\ntest\ntest\n");
+#endif
     }
 
     m_engine->clear();
@@ -118,12 +124,14 @@ TEST_F(ControlBlocksTest, Repeat)
         builder.addValueInput("TIMES", "Infinity");
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         m_engine->start();
 
         for (int i = 0; i < 2; i++) {
             m_engine->step();
             ASSERT_TRUE(m_engine->isRunning());
         }
+#endif
     }
 }
 
@@ -150,10 +158,12 @@ TEST_F(ControlBlocksTest, If)
         builder.addObscuredInput("SUBSTACK", substack);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
 
         testing::internal::CaptureStdout();
         builder.run();
         ASSERT_EQ(testing::internal::GetCapturedStdout(), "test\n");
+#endif
     }
 
     m_engine->clear();
@@ -165,7 +175,9 @@ TEST_F(ControlBlocksTest, If)
         builder.addValueInput("CONDITION", true);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
+#endif
     }
 }
 
@@ -198,10 +210,12 @@ TEST_F(ControlBlocksTest, IfElse)
         builder.addObscuredInput("SUBSTACK2", substack2);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
 
         testing::internal::CaptureStdout();
         builder.run();
         ASSERT_EQ(testing::internal::GetCapturedStdout(), "test2\ntest2\ntest\n");
+#endif
     }
 
     m_engine->clear();
@@ -221,10 +235,12 @@ TEST_F(ControlBlocksTest, IfElse)
         builder.addObscuredInput("SUBSTACK2", substack2);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
 
         testing::internal::CaptureStdout();
         builder.run();
         ASSERT_EQ(testing::internal::GetCapturedStdout(), "test2\n");
+#endif
     }
 
     m_engine->clear();
@@ -244,10 +260,12 @@ TEST_F(ControlBlocksTest, IfElse)
         builder.addObscuredInput("SUBSTACK", substack);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
 
         testing::internal::CaptureStdout();
         builder.run();
         ASSERT_EQ(testing::internal::GetCapturedStdout(), "test\n");
+#endif
     }
 
     m_engine->clear();
@@ -263,7 +281,9 @@ TEST_F(ControlBlocksTest, IfElse)
         builder.addValueInput("CONDITION", true);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
+#endif
     }
 }
 
@@ -278,6 +298,9 @@ TEST_F(ControlBlocksTest, Stop_All)
 
     Compiler compiler(&m_engineMock, target.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(target.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(target.get(), &m_engineMock, &script);
@@ -308,6 +331,9 @@ TEST_F(ControlBlocksTest, Stop_All_StopsCallingScript)
 
     Compiler compiler(&m_engineMock, target.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(target.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(target.get(), &m_engineMock, &script);
@@ -329,6 +355,9 @@ TEST_F(ControlBlocksTest, Stop_ThisScript)
     builder.addBlock("test_print_test");
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     testing::internal::CaptureStdout();
     builder.run();
@@ -346,6 +375,9 @@ TEST_F(ControlBlocksTest, Stop_OtherScriptsInSprite)
 
     Compiler compiler(&m_engineMock, target.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(target.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(target.get(), &m_engineMock, &script);
@@ -373,6 +405,9 @@ TEST_F(ControlBlocksTest, Stop_OtherScriptsInSprite_DoesNotStopCallingScript)
 
     Compiler compiler(&m_engineMock, target.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(target.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(target.get(), &m_engineMock, &script);
@@ -395,6 +430,9 @@ TEST_F(ControlBlocksTest, Stop_OtherScriptsInStage)
 
     Compiler compiler(&m_engineMock, target.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(target.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(target.get(), &m_engineMock, &script);
@@ -422,6 +460,9 @@ TEST_F(ControlBlocksTest, Stop_OtherScriptsInStage_DoesNotStopCallingScript)
 
     Compiler compiler(&m_engineMock, target.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(target.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(target.get(), &m_engineMock, &script);
@@ -446,6 +487,7 @@ TEST_F(ControlBlocksTest, Wait)
 
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
@@ -472,6 +514,7 @@ TEST_F(ControlBlocksTest, Wait)
         EXPECT_CALL(m_engineMock, requestRedraw()).Times(0);
         code->run(ctx.get());
         ASSERT_TRUE(code->isFinished(ctx.get()));
+#endif
     }
 
     m_engine->clear();
@@ -486,6 +529,7 @@ TEST_F(ControlBlocksTest, Wait)
 
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
@@ -502,6 +546,7 @@ TEST_F(ControlBlocksTest, Wait)
         EXPECT_CALL(m_engineMock, requestRedraw()).Times(0);
         code->run(ctx.get());
         ASSERT_TRUE(code->isFinished(ctx.get()));
+#endif
     }
 }
 
@@ -515,6 +560,7 @@ TEST_F(ControlBlocksTest, WaitUntil)
         builder.addBlock("control_wait_until");
         builder.addValueInput("CONDITION", false);
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         m_engine->start();
 
         m_engine->step();
@@ -522,6 +568,7 @@ TEST_F(ControlBlocksTest, WaitUntil)
 
         m_engine->step();
         ASSERT_TRUE(m_engine->isRunning());
+#endif
     }
 
     m_engine->clear();
@@ -533,11 +580,13 @@ TEST_F(ControlBlocksTest, WaitUntil)
         builder.addBlock("control_wait_until");
         builder.addValueInput("CONDITION", true);
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         m_engine->start();
 
         m_engine->step();
         m_engine->step();
         ASSERT_FALSE(m_engine->isRunning());
+#endif
     }
 
     m_engine->clear();
@@ -550,6 +599,7 @@ TEST_F(ControlBlocksTest, WaitUntil)
         auto block = std::make_shared<Block>("", "test_condition");
         builder.addObscuredInput("CONDITION", block);
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
 
         setConditionReturnValue(false);
         m_engine->start();
@@ -564,6 +614,7 @@ TEST_F(ControlBlocksTest, WaitUntil)
         m_engine->step();
         m_engine->step();
         ASSERT_FALSE(m_engine->isRunning());
+#endif
     }
 }
 
@@ -579,6 +630,7 @@ TEST_F(ControlBlocksTest, RepeatUntil)
         builder.addObscuredInput("SUBSTACK", substack);
         builder.addValueInput("CONDITION", false);
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         m_engine->start();
 
         for (int i = 0; i < 2; i++) {
@@ -587,6 +639,7 @@ TEST_F(ControlBlocksTest, RepeatUntil)
             ASSERT_EQ(testing::internal::GetCapturedStdout().substr(0, 10), "test\ntest\n");
             ASSERT_TRUE(m_engine->isRunning());
         }
+#endif
     }
 
     m_engine->clear();
@@ -600,6 +653,7 @@ TEST_F(ControlBlocksTest, RepeatUntil)
         builder.addObscuredInput("SUBSTACK", substack);
         builder.addValueInput("CONDITION", true);
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         m_engine->start();
 
         testing::internal::CaptureStdout();
@@ -607,6 +661,7 @@ TEST_F(ControlBlocksTest, RepeatUntil)
         m_engine->step();
         ASSERT_TRUE(testing::internal::GetCapturedStdout().empty());
         ASSERT_FALSE(m_engine->isRunning());
+#endif
     }
 
     m_engine->clear();
@@ -621,6 +676,7 @@ TEST_F(ControlBlocksTest, RepeatUntil)
         auto block = std::make_shared<Block>("", "test_condition");
         builder.addObscuredInput("CONDITION", block);
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
 
         setConditionReturnValue(false);
         m_engine->start();
@@ -634,6 +690,7 @@ TEST_F(ControlBlocksTest, RepeatUntil)
         m_engine->step();
         m_engine->step();
         ASSERT_FALSE(m_engine->isRunning());
+#endif
     }
 
     m_engine->clear();
@@ -645,12 +702,14 @@ TEST_F(ControlBlocksTest, RepeatUntil)
         builder.addValueInput("CONDITION", false);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         m_engine->start();
 
         for (int i = 0; i < 2; i++) {
             m_engine->step();
             ASSERT_TRUE(m_engine->isRunning());
         }
+#endif
     }
 }
 
@@ -666,6 +725,7 @@ TEST_F(ControlBlocksTest, While)
         builder.addObscuredInput("SUBSTACK", substack);
         builder.addValueInput("CONDITION", true);
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         m_engine->start();
 
         for (int i = 0; i < 2; i++) {
@@ -674,6 +734,7 @@ TEST_F(ControlBlocksTest, While)
             ASSERT_EQ(testing::internal::GetCapturedStdout().substr(0, 10), "test\ntest\n");
             ASSERT_TRUE(m_engine->isRunning());
         }
+#endif
     }
 
     m_engine->clear();
@@ -687,6 +748,7 @@ TEST_F(ControlBlocksTest, While)
         builder.addObscuredInput("SUBSTACK", substack);
         builder.addValueInput("CONDITION", false);
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         m_engine->start();
 
         testing::internal::CaptureStdout();
@@ -694,6 +756,7 @@ TEST_F(ControlBlocksTest, While)
         m_engine->step();
         ASSERT_TRUE(testing::internal::GetCapturedStdout().empty());
         ASSERT_FALSE(m_engine->isRunning());
+#endif
     }
 
     m_engine->clear();
@@ -708,6 +771,7 @@ TEST_F(ControlBlocksTest, While)
         auto block = std::make_shared<Block>("", "test_condition");
         builder.addObscuredInput("CONDITION", block);
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
 
         setConditionReturnValue(true);
         m_engine->start();
@@ -721,6 +785,7 @@ TEST_F(ControlBlocksTest, While)
         m_engine->step();
         m_engine->step();
         ASSERT_FALSE(m_engine->isRunning());
+#endif
     }
 
     m_engine->clear();
@@ -732,12 +797,14 @@ TEST_F(ControlBlocksTest, While)
         builder.addValueInput("CONDITION", true);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         m_engine->start();
 
         for (int i = 0; i < 2; i++) {
             m_engine->step();
             ASSERT_TRUE(m_engine->isRunning());
         }
+#endif
     }
 }
 
@@ -771,12 +838,14 @@ TEST_F(ControlBlocksTest, ForEach)
         builder.addEntityField("VARIABLE", var2);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
 
         var1->setValue(10);
         testing::internal::CaptureStdout();
         builder.run();
         ASSERT_EQ(testing::internal::GetCapturedStdout(), "1\n2\n3\n4\n5\n");
         ASSERT_EQ(var1->value(), 5);
+#endif
     }
 
     m_engine->clear();
@@ -817,12 +886,14 @@ TEST_F(ControlBlocksTest, ForEach)
         input->primaryValue()->setValuePtr(var1);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
 
         var1->setValue(7);
         testing::internal::CaptureStdout();
         builder.run();
         ASSERT_EQ(testing::internal::GetCapturedStdout(), "1\n0\n2\n0\n3\n0\n");
         ASSERT_EQ(var1->value(), 0);
+#endif
     }
 
     m_engine->clear();
@@ -836,6 +907,7 @@ TEST_F(ControlBlocksTest, ForEach)
         builder.addEntityField("VARIABLE", var1);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         m_engine->start();
 
         for (int i = 0; i < 2; i++) {
@@ -844,6 +916,7 @@ TEST_F(ControlBlocksTest, ForEach)
         }
 
         ASSERT_GT(var1->value(), 0);
+#endif
     }
 }
 
@@ -858,6 +931,9 @@ TEST_F(ControlBlocksTest, StartAsClone)
     Compiler compiler(&m_engineMock, target.get());
     EXPECT_CALL(m_engineMock, addCloneInitScript(block));
     compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 }
 
 TEST_F(ControlBlocksTest, CreateCloneOfSprite)
@@ -878,6 +954,7 @@ TEST_F(ControlBlocksTest, CreateCloneOfSprite)
         EXPECT_CALL(m_engineMock, findTarget("Sprite1")).WillOnce(Return(4));
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
@@ -891,6 +968,7 @@ TEST_F(ControlBlocksTest, CreateCloneOfSprite)
         thread.run();
         ASSERT_TRUE(clone);
         ASSERT_EQ(clone->cloneSprite(), &sprite);
+#endif
     }
 
     m_engine->clear();
@@ -908,6 +986,7 @@ TEST_F(ControlBlocksTest, CreateCloneOfSprite)
         EXPECT_CALL(m_engineMock, findTarget).Times(0);
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
@@ -918,6 +997,7 @@ TEST_F(ControlBlocksTest, CreateCloneOfSprite)
         thread.run();
         ASSERT_TRUE(clone);
         ASSERT_EQ(clone->cloneSprite(), target.get());
+#endif
     }
 
     m_engine->clear();
@@ -935,6 +1015,7 @@ TEST_F(ControlBlocksTest, CreateCloneOfSprite)
         EXPECT_CALL(m_engineMock, findTarget("_mYself_")).WillOnce(Return(4));
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
@@ -948,6 +1029,7 @@ TEST_F(ControlBlocksTest, CreateCloneOfSprite)
         thread.run();
         ASSERT_TRUE(clone);
         ASSERT_EQ(clone->cloneSprite(), &sprite);
+#endif
     }
 
     m_engine->clear();
@@ -965,6 +1047,7 @@ TEST_F(ControlBlocksTest, CreateCloneOfSprite)
         EXPECT_CALL(m_engineMock, findTarget).Times(0);
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
@@ -979,6 +1062,7 @@ TEST_F(ControlBlocksTest, CreateCloneOfSprite)
         thread.run();
         ASSERT_TRUE(clone);
         ASSERT_EQ(clone->cloneSprite(), &sprite);
+#endif
     }
 
     m_engine->clear();
@@ -1000,6 +1084,7 @@ TEST_F(ControlBlocksTest, CreateCloneOfSprite)
         EXPECT_CALL(m_engineMock, findTarget).Times(0);
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
@@ -1011,6 +1096,7 @@ TEST_F(ControlBlocksTest, CreateCloneOfSprite)
         thread.run();
         ASSERT_TRUE(clone);
         ASSERT_EQ(clone->cloneSprite(), target.get());
+#endif
     }
 
     // create clone of ("_mYself_")
@@ -1028,6 +1114,7 @@ TEST_F(ControlBlocksTest, CreateCloneOfSprite)
         EXPECT_CALL(m_engineMock, findTarget).Times(0);
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
@@ -1042,6 +1129,7 @@ TEST_F(ControlBlocksTest, CreateCloneOfSprite)
         thread.run();
         ASSERT_TRUE(clone);
         ASSERT_EQ(clone->cloneSprite(), &sprite);
+#endif
     }
 }
 
@@ -1063,6 +1151,7 @@ TEST_F(ControlBlocksTest, CreateCloneOfStage)
         EXPECT_CALL(m_engineMock, findTarget("_stage_")).WillOnce(Return(8));
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
@@ -1072,6 +1161,7 @@ TEST_F(ControlBlocksTest, CreateCloneOfStage)
         EXPECT_CALL(m_engineMock, targetAt(8)).WillOnce(Return(&stage));
         EXPECT_CALL(m_engineMock, initClone).Times(0);
         thread.run();
+#endif
     }
 
     m_engine->clear();
@@ -1089,12 +1179,14 @@ TEST_F(ControlBlocksTest, CreateCloneOfStage)
         EXPECT_CALL(m_engineMock, findTarget).Times(0);
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
 
         EXPECT_CALL(m_engineMock, initClone).Times(0);
         thread.run();
+#endif
     }
 
     m_engine->clear();
@@ -1112,6 +1204,7 @@ TEST_F(ControlBlocksTest, CreateCloneOfStage)
         EXPECT_CALL(m_engineMock, findTarget).Times(0);
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
@@ -1122,6 +1215,7 @@ TEST_F(ControlBlocksTest, CreateCloneOfStage)
         EXPECT_CALL(m_engineMock, targetAt(2)).WillOnce(Return(&stage));
         EXPECT_CALL(m_engineMock, initClone).Times(0);
         thread.run();
+#endif
     }
 
     m_engine->clear();
@@ -1143,6 +1237,7 @@ TEST_F(ControlBlocksTest, CreateCloneOfStage)
         EXPECT_CALL(m_engineMock, findTarget).Times(0);
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
@@ -1150,6 +1245,7 @@ TEST_F(ControlBlocksTest, CreateCloneOfStage)
         EXPECT_CALL(m_engineMock, findTarget).Times(0);
         EXPECT_CALL(m_engineMock, initClone).Times(0);
         thread.run();
+#endif
     }
 }
 
@@ -1181,6 +1277,9 @@ TEST_F(ControlBlocksTest, DeleteThisClone_Clone)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(clone.get(), &m_engineMock, &script);
@@ -1213,6 +1312,9 @@ TEST_F(ControlBlocksTest, DeleteThisClone_NotCloneSprite)
 
     Compiler compiler(&m_engineMock, sprite.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(sprite.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1245,6 +1347,9 @@ TEST_F(ControlBlocksTest, DeleteThisClone_Stage)
 
     Compiler compiler(&m_engineMock, target.get());
     auto code = compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(target.get(), block, &m_engineMock);
     script.setCode(code);
     Thread thread(target.get(), &m_engineMock, &script);

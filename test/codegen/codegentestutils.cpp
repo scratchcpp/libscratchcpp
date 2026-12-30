@@ -109,6 +109,9 @@ Value CodeGenTestUtils::getOpResult(OpType type, bool rawArg, const Value &v)
     }
 
     auto code = m_builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return {};
+#endif
     Script script(&m_target, nullptr, nullptr);
     script.setCode(code);
     Thread thread(&m_target, nullptr, &script);
@@ -137,6 +140,9 @@ Value CodeGenTestUtils::getOpResult(OpType type, bool rawArgs, const Value &v1, 
     }
 
     auto code = m_builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return {};
+#endif
     Script script(&m_target, nullptr, nullptr);
     script.setCode(code);
     Thread thread(&m_target, nullptr, &script);

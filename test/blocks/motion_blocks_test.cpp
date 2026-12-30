@@ -54,9 +54,11 @@ TEST_F(MotionBlocksTest, MoveSteps)
         sprite->setDirection(-61.42);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
         ASSERT_EQ(std::round(sprite->x() * 100) / 100, -21.36);
         ASSERT_EQ(std::round(sprite->y() * 100) / 100, 14.22);
+#endif
     }
 
     m_engine->clear();
@@ -69,7 +71,9 @@ TEST_F(MotionBlocksTest, MoveSteps)
         builder.addValueInput("STEPS", 30.25);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
+#endif
     }
 }
 
@@ -85,8 +89,10 @@ TEST_F(MotionBlocksTest, TurnRight)
         sprite->setDirection(124.37);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
         ASSERT_EQ(std::round(sprite->direction() * 100) / 100, 136.42);
+#endif
     }
 
     m_engine->clear();
@@ -99,7 +105,9 @@ TEST_F(MotionBlocksTest, TurnRight)
         builder.addValueInput("DEGREES", 12.05);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
+#endif
     }
 }
 
@@ -115,8 +123,10 @@ TEST_F(MotionBlocksTest, TurnLeft)
         sprite->setDirection(124.37);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
         ASSERT_EQ(std::round(sprite->direction() * 100) / 100, 112.32);
+#endif
     }
 
     m_engine->clear();
@@ -129,7 +139,9 @@ TEST_F(MotionBlocksTest, TurnLeft)
         builder.addValueInput("DEGREES", 12.05);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
+#endif
     }
 }
 
@@ -145,8 +157,10 @@ TEST_F(MotionBlocksTest, PointInDirection)
         sprite->setDirection(50.02);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
         ASSERT_EQ(sprite->direction(), -60.5);
+#endif
     }
 
     m_engine->clear();
@@ -159,7 +173,9 @@ TEST_F(MotionBlocksTest, PointInDirection)
         builder.addValueInput("DIRECTION", -60.5);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
+#endif
     }
 }
 
@@ -179,6 +195,7 @@ TEST_F(MotionBlocksTest, PointTowardsMouse)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -187,6 +204,7 @@ TEST_F(MotionBlocksTest, PointTowardsMouse)
         EXPECT_CALL(m_engineMock, mouseY()).WillOnce(Return(-123.48));
         thread.run();
         ASSERT_EQ(std::round(sprite->direction() * 100) / 100, -101.51);
+#endif
     }
 
     {
@@ -203,6 +221,7 @@ TEST_F(MotionBlocksTest, PointTowardsMouse)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -211,6 +230,7 @@ TEST_F(MotionBlocksTest, PointTowardsMouse)
         EXPECT_CALL(m_engineMock, mouseY()).WillOnce(Return(-3.21));
         thread.run();
         ASSERT_EQ(std::round(sprite->direction() * 100) / 100, 29.66);
+#endif
     }
 
     {
@@ -223,7 +243,9 @@ TEST_F(MotionBlocksTest, PointTowardsMouse)
         builder.addValueInput("TOWARDS", "_mouse_");
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
+#endif
     }
 }
 
@@ -243,6 +265,7 @@ TEST_F(MotionBlocksTest, PointTowardsRandomDirection)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -253,6 +276,7 @@ TEST_F(MotionBlocksTest, PointTowardsRandomDirection)
         EXPECT_CALL(rng, randint(-180, 179)).WillOnce(Return(95));
         code->run(ctx.get());
         ASSERT_EQ(sprite->direction(), 95);
+#endif
     }
 
     {
@@ -269,6 +293,7 @@ TEST_F(MotionBlocksTest, PointTowardsRandomDirection)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -279,6 +304,7 @@ TEST_F(MotionBlocksTest, PointTowardsRandomDirection)
         EXPECT_CALL(rng, randint(-180, 179)).WillOnce(Return(-42));
         code->run(ctx.get());
         ASSERT_EQ(sprite->direction(), -42);
+#endif
     }
 
     {
@@ -291,7 +317,9 @@ TEST_F(MotionBlocksTest, PointTowardsRandomDirection)
         builder.addValueInput("TOWARDS", "_random_");
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
+#endif
     }
 }
 
@@ -321,12 +349,14 @@ TEST_F(MotionBlocksTest, PointTowardsSprite)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
 
         thread.run();
         ASSERT_EQ(std::round(sprite->direction() * 100) / 100, -101.51);
+#endif
     }
 
     {
@@ -346,12 +376,14 @@ TEST_F(MotionBlocksTest, PointTowardsSprite)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
 
         thread.run();
         ASSERT_EQ(sprite->direction(), 21.58);
+#endif
     }
 
     {
@@ -373,12 +405,14 @@ TEST_F(MotionBlocksTest, PointTowardsSprite)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
 
         thread.run();
         ASSERT_EQ(sprite->direction(), 21.58);
+#endif
     }
 
     {
@@ -405,12 +439,14 @@ TEST_F(MotionBlocksTest, PointTowardsSprite)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
 
         thread.run();
         ASSERT_EQ(std::round(sprite->direction() * 100) / 100, 29.66);
+#endif
     }
 
     {
@@ -430,12 +466,14 @@ TEST_F(MotionBlocksTest, PointTowardsSprite)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
 
         thread.run();
         ASSERT_EQ(sprite->direction(), 21.58);
+#endif
     }
 
     {
@@ -457,12 +495,14 @@ TEST_F(MotionBlocksTest, PointTowardsSprite)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
 
         thread.run();
         ASSERT_EQ(std::round(sprite->direction() * 100) / 100, 21.58);
+#endif
     }
 
     {
@@ -483,7 +523,9 @@ TEST_F(MotionBlocksTest, PointTowardsSprite)
         builder.addValueInput("TOWARDS", "Test");
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
+#endif
     }
 }
 
@@ -501,9 +543,11 @@ TEST_F(MotionBlocksTest, GoToXY)
         sprite->setY(-0.5);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
         ASSERT_EQ(sprite->x(), -55.2);
         ASSERT_EQ(sprite->y(), 23.254);
+#endif
     }
 
     m_engine->clear();
@@ -517,7 +561,9 @@ TEST_F(MotionBlocksTest, GoToXY)
         builder.addValueInput("Y", 23.254);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
+#endif
     }
 }
 
@@ -536,6 +582,7 @@ TEST_F(MotionBlocksTest, GoToMouse)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -545,6 +592,7 @@ TEST_F(MotionBlocksTest, GoToMouse)
         thread.run();
         ASSERT_EQ(sprite->x(), -45.12);
         ASSERT_EQ(sprite->y(), -123.48);
+#endif
     }
 
     {
@@ -560,6 +608,7 @@ TEST_F(MotionBlocksTest, GoToMouse)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -569,6 +618,7 @@ TEST_F(MotionBlocksTest, GoToMouse)
         thread.run();
         ASSERT_EQ(sprite->x(), 125.23);
         ASSERT_EQ(sprite->y(), -3.21);
+#endif
     }
 
     {
@@ -581,7 +631,9 @@ TEST_F(MotionBlocksTest, GoToMouse)
         builder.addValueInput("TO", "_mouse_");
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
+#endif
     }
 }
 
@@ -600,6 +652,7 @@ TEST_F(MotionBlocksTest, GoToRandomPosition)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -614,6 +667,7 @@ TEST_F(MotionBlocksTest, GoToRandomPosition)
         code->run(ctx.get());
         ASSERT_EQ(sprite->x(), 95.2);
         ASSERT_EQ(sprite->y(), -100.025);
+#endif
     }
 
     {
@@ -629,6 +683,7 @@ TEST_F(MotionBlocksTest, GoToRandomPosition)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -643,6 +698,7 @@ TEST_F(MotionBlocksTest, GoToRandomPosition)
         code->run(ctx.get());
         ASSERT_EQ(sprite->x(), -21.28);
         ASSERT_EQ(sprite->y(), -100.025);
+#endif
     }
 
     {
@@ -655,7 +711,9 @@ TEST_F(MotionBlocksTest, GoToRandomPosition)
         builder.addValueInput("TO", "_random_");
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
+#endif
     }
 }
 
@@ -683,6 +741,7 @@ TEST_F(MotionBlocksTest, GoToSprite)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -690,6 +749,7 @@ TEST_F(MotionBlocksTest, GoToSprite)
         thread.run();
         ASSERT_EQ(sprite->x(), -45.12);
         ASSERT_EQ(sprite->y(), -123.48);
+#endif
     }
 
     {
@@ -708,6 +768,7 @@ TEST_F(MotionBlocksTest, GoToSprite)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -715,6 +776,7 @@ TEST_F(MotionBlocksTest, GoToSprite)
         thread.run();
         ASSERT_EQ(sprite->x(), 70.1);
         ASSERT_EQ(sprite->y(), -100.025);
+#endif
     }
 
     {
@@ -735,6 +797,7 @@ TEST_F(MotionBlocksTest, GoToSprite)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -742,6 +805,7 @@ TEST_F(MotionBlocksTest, GoToSprite)
         thread.run();
         ASSERT_EQ(sprite->x(), 70.1);
         ASSERT_EQ(sprite->y(), -100.025);
+#endif
     }
 
     {
@@ -766,6 +830,7 @@ TEST_F(MotionBlocksTest, GoToSprite)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -773,6 +838,7 @@ TEST_F(MotionBlocksTest, GoToSprite)
         thread.run();
         ASSERT_EQ(sprite->x(), 125.23);
         ASSERT_EQ(sprite->y(), -3.21);
+#endif
     }
 
     {
@@ -791,6 +857,7 @@ TEST_F(MotionBlocksTest, GoToSprite)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -798,6 +865,7 @@ TEST_F(MotionBlocksTest, GoToSprite)
         thread.run();
         ASSERT_EQ(sprite->x(), 70.1);
         ASSERT_EQ(sprite->y(), -100.025);
+#endif
     }
 
     {
@@ -818,6 +886,7 @@ TEST_F(MotionBlocksTest, GoToSprite)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -825,6 +894,7 @@ TEST_F(MotionBlocksTest, GoToSprite)
         thread.run();
         ASSERT_EQ(sprite->x(), 70.1);
         ASSERT_EQ(sprite->y(), -100.025);
+#endif
     }
 
     {
@@ -844,7 +914,9 @@ TEST_F(MotionBlocksTest, GoToSprite)
         builder.addValueInput("TO", "Test");
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
+#endif
     }
 }
 
@@ -865,6 +937,7 @@ TEST_F(MotionBlocksTest, GlideSecsToXY)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -897,6 +970,7 @@ TEST_F(MotionBlocksTest, GlideSecsToXY)
         ASSERT_TRUE(code->isFinished(ctx.get()));
         ASSERT_EQ(sprite->x(), -55.2);
         ASSERT_EQ(sprite->y(), 23.254);
+#endif
     }
 
     {
@@ -911,6 +985,7 @@ TEST_F(MotionBlocksTest, GlideSecsToXY)
 
         Compiler compiler(&m_engineMock, stage.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(stage.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(stage.get(), &m_engineMock, &script);
@@ -937,6 +1012,7 @@ TEST_F(MotionBlocksTest, GlideSecsToXY)
         EXPECT_CALL(m_engineMock, requestRedraw()).WillRepeatedly(Return());
         code->run(ctx.get());
         ASSERT_TRUE(code->isFinished(ctx.get()));
+#endif
     }
 }
 
@@ -956,6 +1032,7 @@ TEST_F(MotionBlocksTest, GlideToMouse)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -990,6 +1067,7 @@ TEST_F(MotionBlocksTest, GlideToMouse)
         ASSERT_TRUE(code->isFinished(ctx.get()));
         ASSERT_EQ(sprite->x(), -45.12);
         ASSERT_EQ(sprite->y(), -123.48);
+#endif
     }
 
     {
@@ -1006,6 +1084,7 @@ TEST_F(MotionBlocksTest, GlideToMouse)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1040,6 +1119,7 @@ TEST_F(MotionBlocksTest, GlideToMouse)
         ASSERT_TRUE(code->isFinished(ctx.get()));
         ASSERT_EQ(sprite->x(), -45.12);
         ASSERT_EQ(sprite->y(), -123.48);
+#endif
     }
 
     {
@@ -1053,6 +1133,7 @@ TEST_F(MotionBlocksTest, GlideToMouse)
 
         Compiler compiler(&m_engineMock, stage.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(stage.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(stage.get(), &m_engineMock, &script);
@@ -1074,6 +1155,7 @@ TEST_F(MotionBlocksTest, GlideToMouse)
         EXPECT_CALL(m_engineMock, requestRedraw()).WillRepeatedly(Return());
         code->run(ctx.get());
         ASSERT_TRUE(code->isFinished(ctx.get()));
+#endif
     }
 
     {
@@ -1087,6 +1169,7 @@ TEST_F(MotionBlocksTest, GlideToMouse)
 
         Compiler compiler(&m_engineMock, stage.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(stage.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(stage.get(), &m_engineMock, &script);
@@ -1104,6 +1187,7 @@ TEST_F(MotionBlocksTest, GlideToMouse)
         EXPECT_CALL(m_engineMock, requestRedraw()).WillRepeatedly(Return());
         code->run(ctx.get());
         ASSERT_TRUE(code->isFinished(ctx.get()));
+#endif
     }
 }
 
@@ -1123,6 +1207,7 @@ TEST_F(MotionBlocksTest, GlideToRandomPosition)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1154,6 +1239,7 @@ TEST_F(MotionBlocksTest, GlideToRandomPosition)
         ASSERT_TRUE(code->isFinished(ctx.get()));
         ASSERT_EQ(sprite->x(), -45.12);
         ASSERT_EQ(sprite->y(), -123.48);
+#endif
     }
 
     {
@@ -1170,6 +1256,7 @@ TEST_F(MotionBlocksTest, GlideToRandomPosition)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1201,6 +1288,7 @@ TEST_F(MotionBlocksTest, GlideToRandomPosition)
         ASSERT_TRUE(code->isFinished(ctx.get()));
         ASSERT_EQ(sprite->x(), -45.12);
         ASSERT_EQ(sprite->y(), -123.48);
+#endif
     }
 
     {
@@ -1214,6 +1302,7 @@ TEST_F(MotionBlocksTest, GlideToRandomPosition)
 
         Compiler compiler(&m_engineMock, stage.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(stage.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(stage.get(), &m_engineMock, &script);
@@ -1235,6 +1324,7 @@ TEST_F(MotionBlocksTest, GlideToRandomPosition)
         EXPECT_CALL(m_engineMock, requestRedraw()).WillRepeatedly(Return());
         code->run(ctx.get());
         ASSERT_TRUE(code->isFinished(ctx.get()));
+#endif
     }
 
     {
@@ -1248,6 +1338,7 @@ TEST_F(MotionBlocksTest, GlideToRandomPosition)
 
         Compiler compiler(&m_engineMock, stage.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(stage.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(stage.get(), &m_engineMock, &script);
@@ -1265,6 +1356,7 @@ TEST_F(MotionBlocksTest, GlideToRandomPosition)
         EXPECT_CALL(m_engineMock, requestRedraw()).WillRepeatedly(Return());
         code->run(ctx.get());
         ASSERT_TRUE(code->isFinished(ctx.get()));
+#endif
     }
 }
 
@@ -1293,6 +1385,7 @@ TEST_F(MotionBlocksTest, GlideToSprite)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1318,6 +1411,7 @@ TEST_F(MotionBlocksTest, GlideToSprite)
         ASSERT_TRUE(code->isFinished(ctx.get()));
         ASSERT_EQ(sprite->x(), -45.12);
         ASSERT_EQ(sprite->y(), -123.48);
+#endif
     }
 
     {
@@ -1337,6 +1431,7 @@ TEST_F(MotionBlocksTest, GlideToSprite)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1350,6 +1445,7 @@ TEST_F(MotionBlocksTest, GlideToSprite)
         code->run(ctx.get());
         ASSERT_EQ(sprite->x(), 70.1);
         ASSERT_EQ(sprite->y(), -100.025);
+#endif
     }
 
     EXPECT_CALL(m_engineMock, requestRedraw()).WillRepeatedly(Return());
@@ -1373,6 +1469,7 @@ TEST_F(MotionBlocksTest, GlideToSprite)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1386,6 +1483,7 @@ TEST_F(MotionBlocksTest, GlideToSprite)
         code->run(ctx.get());
         ASSERT_EQ(sprite->x(), 70.1);
         ASSERT_EQ(sprite->y(), -100.025);
+#endif
     }
 
     EXPECT_CALL(m_engineMock, requestRedraw()).WillRepeatedly(Return());
@@ -1413,6 +1511,7 @@ TEST_F(MotionBlocksTest, GlideToSprite)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1439,6 +1538,7 @@ TEST_F(MotionBlocksTest, GlideToSprite)
         ASSERT_TRUE(code->isFinished(ctx.get()));
         ASSERT_EQ(sprite->x(), -45.12);
         ASSERT_EQ(sprite->y(), -123.48);
+#endif
     }
 
     {
@@ -1458,6 +1558,7 @@ TEST_F(MotionBlocksTest, GlideToSprite)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1471,6 +1572,7 @@ TEST_F(MotionBlocksTest, GlideToSprite)
         code->run(ctx.get());
         ASSERT_EQ(sprite->x(), 70.1);
         ASSERT_EQ(sprite->y(), -100.025);
+#endif
     }
 
     EXPECT_CALL(m_engineMock, requestRedraw()).WillRepeatedly(Return());
@@ -1494,6 +1596,7 @@ TEST_F(MotionBlocksTest, GlideToSprite)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1507,6 +1610,7 @@ TEST_F(MotionBlocksTest, GlideToSprite)
         code->run(ctx.get());
         ASSERT_EQ(sprite->x(), 70.1);
         ASSERT_EQ(sprite->y(), -100.025);
+#endif
     }
 
     EXPECT_CALL(m_engineMock, requestRedraw()).WillRepeatedly(Return());
@@ -1531,6 +1635,7 @@ TEST_F(MotionBlocksTest, GlideToSprite)
 
         Compiler compiler(&m_engineMock, stage.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(stage.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(stage.get(), &m_engineMock, &script);
@@ -1552,6 +1657,7 @@ TEST_F(MotionBlocksTest, GlideToSprite)
         EXPECT_CALL(m_engineMock, requestRedraw()).WillRepeatedly(Return());
         code->run(ctx.get());
         ASSERT_TRUE(code->isFinished(ctx.get()));
+#endif
     }
 
     {
@@ -1574,6 +1680,7 @@ TEST_F(MotionBlocksTest, GlideToSprite)
 
         Compiler compiler(&m_engineMock, stage.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(stage.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(stage.get(), &m_engineMock, &script);
@@ -1595,6 +1702,7 @@ TEST_F(MotionBlocksTest, GlideToSprite)
         EXPECT_CALL(m_engineMock, requestRedraw()).WillRepeatedly(Return());
         code->run(ctx.get());
         ASSERT_TRUE(code->isFinished(ctx.get()));
+#endif
     }
 }
 
@@ -1612,9 +1720,11 @@ TEST_F(MotionBlocksTest, ChangeXBy)
         sprite->setDirection(-61.42);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
         ASSERT_EQ(sprite->x(), 35.45);
         ASSERT_EQ(sprite->y(), -0.25);
+#endif
     }
 
     m_engine->clear();
@@ -1627,7 +1737,9 @@ TEST_F(MotionBlocksTest, ChangeXBy)
         builder.addValueInput("DX", 30.25);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
+#endif
     }
 }
 
@@ -1645,9 +1757,11 @@ TEST_F(MotionBlocksTest, SetX)
         sprite->setDirection(-61.42);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
         ASSERT_EQ(sprite->x(), 30.25);
         ASSERT_EQ(sprite->y(), -0.25);
+#endif
     }
 
     m_engine->clear();
@@ -1660,7 +1774,9 @@ TEST_F(MotionBlocksTest, SetX)
         builder.addValueInput("X", 30.25);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
+#endif
     }
 }
 
@@ -1678,9 +1794,11 @@ TEST_F(MotionBlocksTest, ChangeYBy)
         sprite->setDirection(-61.42);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
         ASSERT_EQ(sprite->x(), 5.2);
         ASSERT_EQ(sprite->y(), 30);
+#endif
     }
 
     m_engine->clear();
@@ -1693,7 +1811,9 @@ TEST_F(MotionBlocksTest, ChangeYBy)
         builder.addValueInput("DY", 30.25);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
+#endif
     }
 }
 
@@ -1711,9 +1831,11 @@ TEST_F(MotionBlocksTest, SetY)
         sprite->setDirection(-61.42);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
         ASSERT_EQ(sprite->x(), 5.2);
         ASSERT_EQ(sprite->y(), 30.25);
+#endif
     }
 
     m_engine->clear();
@@ -1726,7 +1848,9 @@ TEST_F(MotionBlocksTest, SetY)
         builder.addValueInput("Y", 30.25);
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
+#endif
     }
 }
 
@@ -1745,6 +1869,7 @@ TEST_F(MotionBlocksTest, IfOnEdgeBounce)
 
         Compiler compiler(&m_engineMock, sprite.get());
         auto code = compiler.compile(block);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(sprite.get(), block, &m_engineMock);
         script.setCode(code);
         Thread thread(sprite.get(), &m_engineMock, &script);
@@ -1808,6 +1933,7 @@ TEST_F(MotionBlocksTest, IfOnEdgeBounce)
         ASSERT_EQ(sprite->x(), -100);
         ASSERT_EQ(sprite->y(), -160);
         ASSERT_EQ(std::round(sprite->direction() * 100) / 100, -45);
+#endif
     }
 
     {
@@ -1817,7 +1943,9 @@ TEST_F(MotionBlocksTest, IfOnEdgeBounce)
         builder.addBlock("motion_ifonedgebounce");
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
+#endif
     }
 }
 
@@ -1832,8 +1960,10 @@ TEST_F(MotionBlocksTest, SetRotationStyle)
         builder.addDropdownField("STYLE", "left-right");
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
         ASSERT_EQ(sprite->rotationStyle(), Sprite::RotationStyle::LeftRight);
+#endif
     }
 
     m_engine->clear();
@@ -1847,8 +1977,10 @@ TEST_F(MotionBlocksTest, SetRotationStyle)
         builder.addDropdownField("STYLE", "don't rotate");
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
         ASSERT_EQ(sprite->rotationStyle(), Sprite::RotationStyle::DoNotRotate);
+#endif
     }
 
     m_engine->clear();
@@ -1861,10 +1993,12 @@ TEST_F(MotionBlocksTest, SetRotationStyle)
         builder.addBlock("motion_setrotationstyle");
         builder.addDropdownField("STYLE", "all around");
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
 
         sprite->setRotationStyle(Sprite::RotationStyle::DoNotRotate);
         builder.run();
         ASSERT_EQ(sprite->rotationStyle(), Sprite::RotationStyle::AllAround);
+#endif
     }
 
     m_engine->clear();
@@ -1877,6 +2011,7 @@ TEST_F(MotionBlocksTest, SetRotationStyle)
         builder.addBlock("motion_setrotationstyle");
         builder.addDropdownField("STYLE", "invalid");
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
 
         sprite->setRotationStyle(Sprite::RotationStyle::LeftRight);
         builder.run();
@@ -1885,6 +2020,7 @@ TEST_F(MotionBlocksTest, SetRotationStyle)
         sprite->setRotationStyle(Sprite::RotationStyle::AllAround);
         builder.run();
         ASSERT_EQ(sprite->rotationStyle(), Sprite::RotationStyle::AllAround);
+#endif
     }
 
     m_engine->clear();
@@ -1897,7 +2033,9 @@ TEST_F(MotionBlocksTest, SetRotationStyle)
         builder.addDropdownField("STYLE", "all around");
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
+#endif
     }
 }
 
@@ -1910,6 +2048,7 @@ TEST_F(MotionBlocksTest, XPosition)
         builder.addBlock("motion_xposition");
         builder.captureBlockReturnValue();
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
 
         sprite->setX(5.2);
         sprite->setY(-0.25);
@@ -1919,6 +2058,7 @@ TEST_F(MotionBlocksTest, XPosition)
         List *list = builder.capturedValues();
         ASSERT_EQ(list->size(), 1);
         ASSERT_EQ(Value(list->data()[0]).toDouble(), 5.2);
+#endif
     }
 
     m_engine->clear();
@@ -1931,11 +2071,13 @@ TEST_F(MotionBlocksTest, XPosition)
         builder.captureBlockReturnValue();
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
 
         List *list = builder.capturedValues();
         ASSERT_EQ(list->size(), 1);
         ASSERT_EQ(Value(list->data()[0]).toDouble(), 0);
+#endif
     }
 }
 
@@ -1948,6 +2090,7 @@ TEST_F(MotionBlocksTest, YPosition)
         builder.addBlock("motion_yposition");
         builder.captureBlockReturnValue();
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
 
         sprite->setX(5.2);
         sprite->setY(-0.25);
@@ -1957,6 +2100,7 @@ TEST_F(MotionBlocksTest, YPosition)
         List *list = builder.capturedValues();
         ASSERT_EQ(list->size(), 1);
         ASSERT_EQ(Value(list->data()[0]).toDouble(), -0.25);
+#endif
     }
 
     m_engine->clear();
@@ -1969,11 +2113,13 @@ TEST_F(MotionBlocksTest, YPosition)
         builder.captureBlockReturnValue();
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
 
         List *list = builder.capturedValues();
         ASSERT_EQ(list->size(), 1);
         ASSERT_EQ(Value(list->data()[0]).toDouble(), 0);
+#endif
     }
 }
 
@@ -1986,6 +2132,7 @@ TEST_F(MotionBlocksTest, Direction)
         builder.addBlock("motion_direction");
         builder.captureBlockReturnValue();
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
 
         sprite->setX(5.2);
         sprite->setY(-0.25);
@@ -1995,6 +2142,7 @@ TEST_F(MotionBlocksTest, Direction)
         List *list = builder.capturedValues();
         ASSERT_EQ(list->size(), 1);
         ASSERT_EQ(Value(list->data()[0]).toDouble(), -61.42);
+#endif
     }
 
     m_engine->clear();
@@ -2007,10 +2155,12 @@ TEST_F(MotionBlocksTest, Direction)
         builder.captureBlockReturnValue();
 
         builder.build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         builder.run();
 
         List *list = builder.capturedValues();
         ASSERT_EQ(list->size(), 1);
         ASSERT_EQ(Value(list->data()[0]).toDouble(), 90);
+#endif
     }
 }

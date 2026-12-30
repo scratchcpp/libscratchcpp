@@ -50,6 +50,9 @@ TEST_F(VariableBlocksTest, Variable)
     builder.captureBlockReturnValue();
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
 
     List *valueList = builder.capturedValues();
@@ -82,6 +85,9 @@ TEST_F(VariableBlocksTest, VariableMonitor)
     builder2.addEntityField("VARIABLE", var2);
 
     m_engine->compile();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     ASSERT_EQ(monitor1->name(), var1->name());
     ASSERT_EQ(monitor2->name(), var2->name());
 
@@ -112,6 +118,9 @@ TEST_F(VariableBlocksTest, SetVariableTo)
     builder.addValueInput("VALUE", 123);
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     builder.run();
     ASSERT_EQ(var1->value(), "test");
     ASSERT_EQ(var2->value(), 123);
@@ -135,6 +144,9 @@ TEST_F(VariableBlocksTest, ChangeVariableBy)
     builder.addValueInput("VALUE", -2.5);
 
     builder.build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder.run();
     ASSERT_EQ(var1->value(), 840.33);
@@ -180,6 +192,9 @@ TEST_F(VariableBlocksTest, ShowVariable_Global_Existent)
     builder2.addEntityField("VARIABLE", var2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder1.run();
     ASSERT_TRUE(monitor1->visible());
@@ -209,6 +224,9 @@ TEST_F(VariableBlocksTest, ShowVariable_Global_Nonexistent)
     builder2.addEntityField("VARIABLE", var2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     // Missing monitors should be created
     builder1.run();
@@ -247,6 +265,9 @@ TEST_F(VariableBlocksTest, ShowVariable_Global_Nonexistent_FromSprite)
     builder2.addEntityField("VARIABLE", var2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     m_engine->run();
 
     // Missing monitors should be created
@@ -298,6 +319,9 @@ TEST_F(VariableBlocksTest, ShowVariable_Local_Existent)
     builder2.addEntityField("VARIABLE", var2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder1.run();
     ASSERT_TRUE(monitor1->visible());
@@ -329,6 +353,9 @@ TEST_F(VariableBlocksTest, ShowVariable_Local_Nonexistent)
     builder2.addEntityField("VARIABLE", var2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     m_engine->run();
 
     // Missing monitors should be created
@@ -383,6 +410,9 @@ TEST_F(VariableBlocksTest, ShowVariable_Local_FromClone)
     builder2.addEntityField("VARIABLE", var2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     // The clone root variables should be used
     builder1.run();
@@ -428,6 +458,9 @@ TEST_F(VariableBlocksTest, HideVariable_Global_Existent)
     builder2.addEntityField("VARIABLE", var2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder1.run();
     ASSERT_FALSE(monitor1->visible());
@@ -457,6 +490,9 @@ TEST_F(VariableBlocksTest, HideVariable_Global_Nonexistent)
     builder2.addEntityField("VARIABLE", var2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     // Missing monitors should NOT be created
     builder1.run();
@@ -499,6 +535,9 @@ TEST_F(VariableBlocksTest, HideVariable_Local_Existent)
     builder2.addEntityField("VARIABLE", var2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     builder1.run();
     ASSERT_FALSE(monitor1->visible());
@@ -530,6 +569,9 @@ TEST_F(VariableBlocksTest, HideVariable_Local_Nonexistent)
     builder2.addEntityField("VARIABLE", var2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     m_engine->run();
 
     // Missing monitors should NOT be created
@@ -576,6 +618,9 @@ TEST_F(VariableBlocksTest, HideVariable_Local_FromClone)
     builder2.addEntityField("VARIABLE", var2);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     // The clone root variables should be used
     builder1.run();

@@ -141,6 +141,9 @@ TEST_F(CodeBuilderTest, FunctionCallsWithPointers)
     builder->addFunctionCall("test_print_pointer", Compiler::StaticType::Void, { Compiler::StaticType::Pointer }, { v });
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&m_utils.target(), nullptr, nullptr);
     script.setCode(code);
     Thread thread(&m_utils.target(), nullptr, &script);
@@ -185,6 +188,9 @@ TEST_F(CodeBuilderTest, ConstCasting)
     builder->addFunctionCall("test_print_string", Compiler::StaticType::Void, { Compiler::StaticType::String }, { v });
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&m_utils.target(), nullptr, nullptr);
     script.setCode(code);
     Thread thread(&m_utils.target(), nullptr, &script);
@@ -214,6 +220,9 @@ TEST_F(CodeBuilderTest, ConstCasting_ToMixedTypes)
     builder->addFunctionCall("test_print_unknown", Compiler::StaticType::Void, { Compiler::StaticType::Number | Compiler::StaticType::Bool }, { v });
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&m_utils.target(), nullptr, nullptr);
     script.setCode(code);
     Thread thread(&m_utils.target(), nullptr, &script);
@@ -298,6 +307,9 @@ TEST_F(CodeBuilderTest, RawValueCasting)
     builder->addFunctionCall("test_print_string", Compiler::StaticType::Void, { Compiler::StaticType::String }, { v });
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&m_utils.target(), nullptr, nullptr);
     script.setCode(code);
     Thread thread(&m_utils.target(), nullptr, &script);
@@ -360,6 +372,9 @@ TEST_F(CodeBuilderTest, ValueCasting_FromNumberBool)
     builder->addFunctionCall("test_print_string", Compiler::StaticType::Void, { Compiler::StaticType::String }, { v });
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&m_utils.target(), nullptr, nullptr);
     script.setCode(code);
     Thread thread(&m_utils.target(), nullptr, &script);
@@ -423,6 +438,9 @@ TEST_F(CodeBuilderTest, ValueCasting_FromNumberString)
     builder->addFunctionCall("test_print_string", Compiler::StaticType::Void, { Compiler::StaticType::String }, { v });
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&m_utils.target(), nullptr, nullptr);
     script.setCode(code);
     Thread thread(&m_utils.target(), nullptr, &script);
@@ -496,6 +514,9 @@ TEST_F(CodeBuilderTest, ValueCasting_FromBoolString)
     builder->addFunctionCall("test_print_string", Compiler::StaticType::Void, { Compiler::StaticType::String }, { v });
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&m_utils.target(), nullptr, nullptr);
     script.setCode(code);
     Thread thread(&m_utils.target(), nullptr, &script);
@@ -585,6 +606,9 @@ TEST_F(CodeBuilderTest, ValueCasting_FromUnknown)
     builder->addFunctionCall("test_print_unknown", Compiler::StaticType::Void, { Compiler::StaticType::Unknown }, { v });
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&m_utils.target(), nullptr, nullptr);
     script.setCode(code);
     Thread thread(&m_utils.target(), nullptr, &script);
@@ -659,6 +683,9 @@ TEST_F(CodeBuilderTest, LocalVariables)
         "false\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     Thread thread(&sprite, nullptr, &script);
@@ -722,6 +749,9 @@ TEST_F(CodeBuilderTest, WriteVariable)
     builder->createVariableWrite(localVar4.get(), v);
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     ;
@@ -820,6 +850,9 @@ TEST_F(CodeBuilderTest, Select)
         "abc\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     ;
@@ -880,6 +913,9 @@ TEST_F(CodeBuilderTest, ReadVariable)
     expected += localVar3->value().toString() + '\n';
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     ;
@@ -912,6 +948,9 @@ TEST_F(CodeBuilderTest, SyncVariablesBeforeCallingFunction)
     builder->createVariableWrite(var.get(), v);
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
 
@@ -964,6 +1003,9 @@ TEST_F(CodeBuilderTest, CastNonRawValueToUnknownType)
     expected += "true\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     Thread thread(&sprite, nullptr, &script);
@@ -1034,6 +1076,9 @@ TEST_F(CodeBuilderTest, ClearList)
     builder->createListClear(localList2.get());
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     ;
@@ -1096,6 +1141,9 @@ TEST_F(CodeBuilderTest, RemoveFromList)
     builder->createListRemove(localList.get(), v);
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     ;
@@ -1155,6 +1203,9 @@ TEST_F(CodeBuilderTest, AppendToList)
     builder->createListAppend(localList.get(), v);
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     ;
@@ -1232,6 +1283,9 @@ TEST_F(CodeBuilderTest, InsertToList)
     builder->createListInsert(localList.get(), v1, v2);
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     ;
@@ -1299,6 +1353,9 @@ TEST_F(CodeBuilderTest, ListReplace)
     builder->createListReplace(localList.get(), v1, v2);
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     ;
@@ -1348,6 +1405,9 @@ TEST_F(CodeBuilderTest, GetListContents)
         "Lorem ipsum dolor sit\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     ;
@@ -1483,6 +1543,9 @@ TEST_F(CodeBuilderTest, GetListItem)
         "\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     ;
@@ -1533,6 +1596,9 @@ TEST_F(CodeBuilderTest, GetListSize)
         "4\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     ;
@@ -1627,6 +1693,9 @@ TEST_F(CodeBuilderTest, GetListItemIndex)
         "-1\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     ;
@@ -1721,6 +1790,9 @@ TEST_F(CodeBuilderTest, ListContainsItem)
         "false\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     ;
@@ -1768,6 +1840,7 @@ TEST_F(CodeBuilderTest, Yield)
     build();
 
     auto code = builder->build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
     Script script(&m_utils.target(), nullptr, nullptr);
     script.setCode(code);
     Thread thread(&m_utils.target(), nullptr, &script);
@@ -1825,9 +1898,12 @@ TEST_F(CodeBuilderTest, Yield)
     ASSERT_FALSE(code->isFinished(ctx.get())); // leave unfinished coroutine
 
     // With warp
+#endif
+
     builder = m_utils.createBuilder(true);
     build();
     code = builder->build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
     ctx = code->createExecutionContext(&thread);
 
     static const std::string expected =
@@ -1843,6 +1919,7 @@ TEST_F(CodeBuilderTest, Yield)
     testing::internal::CaptureStdout();
     code->run(ctx.get());
     ASSERT_EQ(testing::internal::GetCapturedStdout(), expected);
+#endif
 }
 
 TEST_F(CodeBuilderTest, VariablesAfterSuspend)
@@ -1912,6 +1989,9 @@ TEST_F(CodeBuilderTest, VariablesAfterSuspend)
         "-4.8\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     ;
@@ -2053,6 +2133,9 @@ TEST_F(CodeBuilderTest, ListsAfterSuspend)
         "hello\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     ;
@@ -2234,6 +2317,9 @@ TEST_F(CodeBuilderTest, IfStatement)
     builder->endIf();
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&m_utils.target(), nullptr, nullptr);
     script.setCode(code);
     Thread thread(&m_utils.target(), nullptr, &script);
@@ -2351,6 +2437,9 @@ TEST_F(CodeBuilderTest, IfStatementVariables)
         "true\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     ;
@@ -2491,6 +2580,9 @@ TEST_F(CodeBuilderTest, IfStatementLists)
         "false\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     ;
@@ -2574,6 +2666,7 @@ TEST_F(CodeBuilderTest, RepeatLoop)
     builder->addFunctionCall("test_print_string", Compiler::StaticType::Void, { Compiler::StaticType::String }, { str });
 
     auto code = builder->build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
     Script script(&m_utils.target(), nullptr, nullptr);
     script.setCode(code);
     Thread thread(&m_utils.target(), nullptr, &script);
@@ -2614,6 +2707,8 @@ TEST_F(CodeBuilderTest, RepeatLoop)
     ASSERT_EQ(testing::internal::GetCapturedStdout(), expected);
 
     // Yield
+#endif
+
     builder = m_utils.createBuilder(false);
 
     v = builder->addConstValue(3);
@@ -2622,6 +2717,7 @@ TEST_F(CodeBuilderTest, RepeatLoop)
     builder->endLoop();
 
     code = builder->build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
     ctx = code->createExecutionContext(&thread);
 
     static const std::string expected1 = "no_args\n";
@@ -2641,6 +2737,8 @@ TEST_F(CodeBuilderTest, RepeatLoop)
     ASSERT_TRUE(code->isFinished(ctx.get()));
 
     // No warp no-op loop
+#endif
+
     builder = m_utils.createBuilder(false);
 
     v = builder->addConstValue(0); // don't yield
@@ -2648,11 +2746,14 @@ TEST_F(CodeBuilderTest, RepeatLoop)
     builder->endLoop();
 
     code = builder->build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
     ctx = code->createExecutionContext(&thread);
     code->run(ctx.get());
     ASSERT_TRUE(code->isFinished(ctx.get()));
 
     // Infinite no warp loop
+#endif
+
     builder = m_utils.createBuilder(false);
 
     v = builder->addConstValue("Infinity");
@@ -2661,6 +2762,7 @@ TEST_F(CodeBuilderTest, RepeatLoop)
     builder->endLoop();
 
     code = builder->build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
     ctx = code->createExecutionContext(&thread);
 
     for (int i = 0; i < 10; i++) {
@@ -2669,6 +2771,7 @@ TEST_F(CodeBuilderTest, RepeatLoop)
         ASSERT_EQ(testing::internal::GetCapturedStdout(), "no_args\n");
         ASSERT_FALSE(code->isFinished(ctx.get()));
     }
+#endif
 }
 
 TEST_F(CodeBuilderTest, WhileLoop)
@@ -2734,6 +2837,7 @@ TEST_F(CodeBuilderTest, WhileLoop)
     builder->endLoop();
 
     auto code = builder->build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
     Script script(&m_utils.target(), nullptr, nullptr);
     script.setCode(code);
     Thread thread(&m_utils.target(), nullptr, &script);
@@ -2753,6 +2857,8 @@ TEST_F(CodeBuilderTest, WhileLoop)
     ASSERT_EQ(testing::internal::GetCapturedStdout(), expected);
 
     // Yield
+#endif
+
     builder = m_utils.createBuilder(false);
 
     builder->beginLoopCondition();
@@ -2762,6 +2868,7 @@ TEST_F(CodeBuilderTest, WhileLoop)
     builder->endLoop();
 
     code = builder->build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
     ctx = code->createExecutionContext(&thread);
 
     static const std::string expected1 = "no_args\n";
@@ -2774,6 +2881,7 @@ TEST_F(CodeBuilderTest, WhileLoop)
         ASSERT_EQ(testing::internal::GetCapturedStdout(), expected1);
         ASSERT_FALSE(code->isFinished(ctx.get()));
     }
+#endif
 }
 
 TEST_F(CodeBuilderTest, RepeatUntilLoop)
@@ -2842,6 +2950,7 @@ TEST_F(CodeBuilderTest, RepeatUntilLoop)
     builder->endLoop();
 
     auto code = builder->build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
     Script script(&m_utils.target(), nullptr, nullptr);
     script.setCode(code);
     Thread thread(&m_utils.target(), nullptr, &script);
@@ -2861,6 +2970,8 @@ TEST_F(CodeBuilderTest, RepeatUntilLoop)
     ASSERT_EQ(testing::internal::GetCapturedStdout(), expected);
 
     // Yield
+#endif
+
     builder = m_utils.createBuilder(false);
 
     builder->beginLoopCondition();
@@ -2870,6 +2981,7 @@ TEST_F(CodeBuilderTest, RepeatUntilLoop)
     builder->endLoop();
 
     code = builder->build();
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
     ctx = code->createExecutionContext(&thread);
 
     static const std::string expected1 = "no_args\n";
@@ -2882,6 +2994,7 @@ TEST_F(CodeBuilderTest, RepeatUntilLoop)
         ASSERT_EQ(testing::internal::GetCapturedStdout(), expected1);
         ASSERT_FALSE(code->isFinished(ctx.get()));
     }
+#endif
 }
 
 TEST_F(CodeBuilderTest, LoopVariables)
@@ -3007,6 +3120,9 @@ TEST_F(CodeBuilderTest, LoopVariables)
         "true\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     ;
@@ -3053,6 +3169,9 @@ TEST_F(CodeBuilderTest, VariableLoopTypeAnalysis)
         "0\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     Thread thread(&sprite, nullptr, &script);
@@ -3245,6 +3364,9 @@ TEST_F(CodeBuilderTest, LoopLists)
         "false\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     ;
@@ -3304,6 +3426,9 @@ TEST_F(CodeBuilderTest, ListLoopTypeAnalysis)
         "1\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     Thread thread(&sprite, nullptr, &script);
@@ -3329,6 +3454,9 @@ TEST_F(CodeBuilderTest, StopNoWarp)
     std::string expected = "";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     Thread thread(&sprite, nullptr, &script);
@@ -3353,6 +3481,9 @@ TEST_F(CodeBuilderTest, StopWarp)
     std::string expected = "";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     Thread thread(&sprite, nullptr, &script);
@@ -3373,6 +3504,9 @@ TEST_F(CodeBuilderTest, StopAndReturn)
     std::string expected = "no_args\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     Thread thread(&sprite, nullptr, &script);
@@ -3401,6 +3535,9 @@ TEST_F(CodeBuilderTest, MultipleScripts)
     builder->addFunctionCall("test_print_string", Compiler::StaticType::Void, { Compiler::StaticType::String }, { v });
 
     auto code2 = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     Script script1(&sprite, nullptr, nullptr);
     script1.setCode(code1);
@@ -3509,6 +3646,9 @@ TEST_F(CodeBuilderTest, Procedures)
         "0\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     Thread thread(&sprite, nullptr, &script);
@@ -3549,6 +3689,9 @@ TEST_F(CodeBuilderTest, UndefinedProcedure)
     std::string expected = "test\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     Thread thread(&sprite, nullptr, &script);
@@ -3616,6 +3759,9 @@ TEST_F(CodeBuilderTest, ProcedureThreadStop_Warp)
         "inner_before\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     Thread thread(&sprite, nullptr, &script);
@@ -3683,6 +3829,9 @@ TEST_F(CodeBuilderTest, ProcedureThreadStop_NonWarp)
         "inner_before\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     Thread thread(&sprite, nullptr, &script);
@@ -3753,6 +3902,9 @@ TEST_F(CodeBuilderTest, ProcedureThreadStop_NonWarp_AfterYield)
     builder->addFunctionCall("test_print_string", Compiler::StaticType::Void, { Compiler::StaticType::String }, { v });
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
 
@@ -3799,6 +3951,9 @@ TEST_F(CodeBuilderTest, Print)
     std::string expected = "no_args_ret\nno_args_output\n";
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);
     Thread thread(&sprite, nullptr, &script);
@@ -3826,6 +3981,9 @@ TEST_F(CodeBuilderTest, HatPredicates)
     builder->addFunctionCall("test_const_bool", Compiler::StaticType::Bool, { Compiler::StaticType::Bool }, { v });
 
     auto code2 = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     Script script1(&sprite, nullptr, nullptr);
     script1.setCode(code1);
@@ -3869,6 +4027,9 @@ TEST_F(CodeBuilderTest, Reporters)
     builder->addVariableValue(var.get());
 
     auto code3 = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
 #if !defined(LIBSCRATCHCPP_CPP_TEST_GENERATOR) && !defined(LIBSCRATCHCPP_CPP_TEST_GENERATED_CODE)
     // Reporter 4
@@ -3939,6 +4100,9 @@ TEST_F(CodeBuilderTest, UnknownTypeReporter)
     builder->addFunctionCall("test_const_unknown", Compiler::StaticType::Unknown, { Compiler::StaticType::Unknown }, { num });
 
     auto code = builder->build();
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     Script script(&sprite, nullptr, nullptr);
     script.setCode(code);

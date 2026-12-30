@@ -52,6 +52,9 @@ TEST_F(EventBlocksTest, WhenTouchingObject)
     Compiler compiler(&m_engineMock, target.get());
     EXPECT_CALL(m_engineMock, addWhenTouchingObjectScript(block));
     compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 }
 
 TEST_F(EventBlocksTest, WhenTouchingObjectPredicate)
@@ -69,6 +72,7 @@ TEST_F(EventBlocksTest, WhenTouchingObjectPredicate)
 
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block, Compiler::CodeType::HatPredicate);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block, &m_engineMock);
         script.setHatPredicateCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
@@ -82,6 +86,7 @@ TEST_F(EventBlocksTest, WhenTouchingObjectPredicate)
         EXPECT_CALL(m_engineMock, targetAt(3)).WillOnce(Return(&sprite));
         EXPECT_CALL(*target, touchingClones).WillOnce(Return(true));
         ASSERT_TRUE(thread.runPredicate());
+#endif
     }
 
     // "_mouse_"
@@ -93,6 +98,7 @@ TEST_F(EventBlocksTest, WhenTouchingObjectPredicate)
 
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block, Compiler::CodeType::HatPredicate);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block, &m_engineMock);
         script.setHatPredicateCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
@@ -106,6 +112,7 @@ TEST_F(EventBlocksTest, WhenTouchingObjectPredicate)
         EXPECT_CALL(m_engineMock, mouseY()).WillOnce(Return(-16.04));
         EXPECT_CALL(*target, touchingPoint(24.5, -16.04)).WillOnce(Return(true));
         ASSERT_TRUE(thread.runPredicate());
+#endif
     }
 
     // "_edge_"
@@ -117,6 +124,7 @@ TEST_F(EventBlocksTest, WhenTouchingObjectPredicate)
 
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block, Compiler::CodeType::HatPredicate);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block, &m_engineMock);
         script.setHatPredicateCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
@@ -130,6 +138,7 @@ TEST_F(EventBlocksTest, WhenTouchingObjectPredicate)
         EXPECT_CALL(m_engineMock, stageHeight()).WillOnce(Return(0));
         EXPECT_CALL(*target, boundingRect()).WillOnce(Return(Rect(-5, 5, 5, -5)));
         ASSERT_TRUE(thread.runPredicate());
+#endif
     }
 
     // "_stage_"
@@ -141,6 +150,7 @@ TEST_F(EventBlocksTest, WhenTouchingObjectPredicate)
 
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block, Compiler::CodeType::HatPredicate);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block, &m_engineMock);
         script.setHatPredicateCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
@@ -148,6 +158,7 @@ TEST_F(EventBlocksTest, WhenTouchingObjectPredicate)
         EXPECT_CALL(m_engineMock, findTarget("")).WillOnce(Return(-1));
         EXPECT_CALL(m_engineMock, targetAt(-1)).WillOnce(Return(nullptr));
         ASSERT_FALSE(thread.runPredicate());
+#endif
     }
 
     // ""
@@ -159,6 +170,7 @@ TEST_F(EventBlocksTest, WhenTouchingObjectPredicate)
 
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block, Compiler::CodeType::HatPredicate);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block, &m_engineMock);
         script.setHatPredicateCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
@@ -166,6 +178,7 @@ TEST_F(EventBlocksTest, WhenTouchingObjectPredicate)
         EXPECT_CALL(m_engineMock, findTarget("")).WillOnce(Return(-1));
         EXPECT_CALL(m_engineMock, targetAt(-1)).WillOnce(Return(nullptr));
         ASSERT_FALSE(thread.runPredicate());
+#endif
     }
 }
 
@@ -180,6 +193,9 @@ TEST_F(EventBlocksTest, WhenFlagClicked)
     Compiler compiler(&m_engineMock, target.get());
     EXPECT_CALL(m_engineMock, addGreenFlagScript(block));
     compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 }
 
 TEST_F(EventBlocksTest, WhenThisSpriteClicked)
@@ -193,6 +209,9 @@ TEST_F(EventBlocksTest, WhenThisSpriteClicked)
     Compiler compiler(&m_engineMock, target.get());
     EXPECT_CALL(m_engineMock, addTargetClickScript(block));
     compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 }
 
 TEST_F(EventBlocksTest, WhenStageClicked)
@@ -206,6 +225,9 @@ TEST_F(EventBlocksTest, WhenStageClicked)
     Compiler compiler(&m_engineMock, target.get());
     EXPECT_CALL(m_engineMock, addTargetClickScript(block));
     compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 }
 
 TEST_F(EventBlocksTest, WhenBroadcastReceived)
@@ -223,6 +245,9 @@ TEST_F(EventBlocksTest, WhenBroadcastReceived)
     Compiler compiler(&m_engineMock, target.get());
     EXPECT_CALL(m_engineMock, addBroadcastScript(block, block->fieldAt(0).get(), broadcast.get()));
     compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 }
 
 TEST_F(EventBlocksTest, WhenBackdropSwitchesTo)
@@ -237,6 +262,9 @@ TEST_F(EventBlocksTest, WhenBackdropSwitchesTo)
     Compiler compiler(&m_engineMock, target.get());
     EXPECT_CALL(m_engineMock, addBackdropChangeScript(block, block->fieldAt(0).get()));
     compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 }
 
 TEST_F(EventBlocksTest, WhenGreaterThan)
@@ -252,6 +280,9 @@ TEST_F(EventBlocksTest, WhenGreaterThan)
     Compiler compiler(&m_engineMock, target.get());
     EXPECT_CALL(m_engineMock, addWhenGreaterThanScript(block));
     compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 }
 
 TEST_F(EventBlocksTest, WhenGreaterThanPredicate)
@@ -265,8 +296,10 @@ TEST_F(EventBlocksTest, WhenGreaterThanPredicate)
     AudioInputMock audioInput;
     auto audioLoudness = std::make_shared<AudioLoudnessMock>();
     EventBlocks::setAudioInput(&audioInput);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
     EXPECT_CALL(audioInput, audioLoudness()).Times(3).WillRepeatedly(Return(audioLoudness));
     EXPECT_CALL(*audioLoudness, getLoudness()).Times(3).WillRepeatedly(Return(23));
+#endif
 
     // when [loudness] > x
     for (int i = 0; i < values.size(); i++) {
@@ -278,18 +311,22 @@ TEST_F(EventBlocksTest, WhenGreaterThanPredicate)
 
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block, Compiler::CodeType::HatPredicate);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block, &m_engineMock);
         script.setHatPredicateCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
 
         ASSERT_EQ(thread.runPredicate(), retValues[i]);
+#endif
     }
 
     EventBlocks::setAudioInput(nullptr);
 
     TimerMock timer;
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
     EXPECT_CALL(m_engineMock, timer()).Times(3).WillRepeatedly(Return(&timer));
     EXPECT_CALL(timer, value()).Times(3).WillRepeatedly(Return(23));
+#endif
 
     // when [timer] > x
     for (int i = 0; i < values.size(); i++) {
@@ -301,11 +338,13 @@ TEST_F(EventBlocksTest, WhenGreaterThanPredicate)
 
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block, Compiler::CodeType::HatPredicate);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block, &m_engineMock);
         script.setHatPredicateCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
 
         ASSERT_EQ(thread.runPredicate(), retValues[i]);
+#endif
     }
 }
 
@@ -331,6 +370,7 @@ TEST_F(EventBlocksTest, Broadcast)
     {
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block1);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block1, &m_engineMock);
         script.setCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
@@ -341,11 +381,13 @@ TEST_F(EventBlocksTest, Broadcast)
         thread.run();
         ASSERT_TRUE(thread.isFinished());
         ASSERT_FALSE(thread.promise());
+#endif
     }
 
     {
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block2);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block2, &m_engineMock);
         script.setCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
@@ -357,6 +399,7 @@ TEST_F(EventBlocksTest, Broadcast)
         thread.run();
         ASSERT_TRUE(thread.isFinished());
         ASSERT_FALSE(thread.promise());
+#endif
     }
 }
 
@@ -382,6 +425,7 @@ TEST_F(EventBlocksTest, BroadcastAndWait)
     {
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block1);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block1, &m_engineMock);
         script.setCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
@@ -392,11 +436,13 @@ TEST_F(EventBlocksTest, BroadcastAndWait)
         thread.run();
         ASSERT_FALSE(thread.isFinished());
         ASSERT_TRUE(thread.promise());
+#endif
     }
 
     {
         Compiler compiler(&m_engineMock, target.get());
         auto code = compiler.compile(block2);
+#ifndef LIBSCRATCHCPP_CPP_TEST_GENERATOR
         Script script(target.get(), block2, &m_engineMock);
         script.setCode(code);
         Thread thread(target.get(), &m_engineMock, &script);
@@ -408,6 +454,7 @@ TEST_F(EventBlocksTest, BroadcastAndWait)
         thread.run();
         ASSERT_FALSE(thread.isFinished());
         ASSERT_TRUE(thread.promise());
+#endif
     }
 }
 
@@ -423,4 +470,7 @@ TEST_F(EventBlocksTest, WhenKeyPressed)
     Compiler compiler(&m_engineMock, target.get());
     EXPECT_CALL(m_engineMock, addKeyPressScript(block, block->fieldAt(0).get()));
     compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 }

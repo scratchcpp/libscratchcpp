@@ -24,6 +24,10 @@ class CustomBlocksTest : public testing::Test
             m_extension = std::make_unique<CustomBlocks>();
             m_engine = m_project.engine().get();
             m_extension->registerBlocks(m_engine);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+            // Exporting generated scripts needs the engine's target list.
+            ON_CALL(m_engineMock, targets()).WillByDefault(testing::ReturnRef(m_engine->targets()));
+#endif
             registerBlocks(m_engine, m_extension.get());
         }
 
@@ -43,6 +47,9 @@ TEST_F(CustomBlocksTest, Definition)
 
     Compiler compiler(&m_engineMock, target.get());
     compiler.compile(block);
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
     ASSERT_TRUE(compiler.unsupportedBlocks().empty());
 }
 
@@ -96,6 +103,9 @@ TEST_F(CustomBlocksTest, CallWithArguments)
     builder2.addValueInput("b", true);
 
     ScriptBuilder::buildMultiple({ &builder1, &builder2 });
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
 
     testing::internal::CaptureStdout();
     builder2.run();
