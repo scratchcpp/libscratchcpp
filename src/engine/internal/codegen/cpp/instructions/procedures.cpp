@@ -4,6 +4,7 @@
 
 #include "procedures.h"
 #include "../cppinstruction.h"
+#include "../cppcodegenerator.h"
 
 using namespace libscratchcpp;
 using namespace libscratchcpp::cppins;
@@ -31,6 +32,9 @@ ProcessResult Procedures::process(CppInstruction *ins)
 
 CppInstruction *Procedures::buildCallProcedure(CppInstruction *ins)
 {
+    m_codeGen.syncVariables();
+    // TODO: Emit the procedure call here.
+    m_codeGen.reloadVariables();
     return ins->getNext();
 }
 

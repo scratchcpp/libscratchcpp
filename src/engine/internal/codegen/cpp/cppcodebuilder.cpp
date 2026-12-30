@@ -24,6 +24,7 @@ CppCodeBuilder::CppCodeBuilder(CppCompilerContext *ctx, BlockPrototype *procedur
     m_testCodeId(ctx->testCodeId().empty() ? CppCompilerContext::nextTestCodeId() : ctx->testCodeId()),
     m_procedurePrototype(procedurePrototype),
     m_codeType(codeType),
+    m_codeGen(ctx->target()),
     m_instructionBuilder(m_codeGen),
     m_codeAnalyzer(ctx),
     m_warp(procedurePrototype ? procedurePrototype->warp() : false)
@@ -66,8 +67,12 @@ std::shared_ptr<ExecutableCode> CppCodeBuilder::build()
     CppInstruction *ins = m_instructions.first();
 
     try {
+        m_codeGen.prepareVariables(ins, m_warp);
+
         while (ins)
             ins = m_instructionBuilder.process(ins);
+
+        m_codeGen.syncVariables();
     } catch (std::exception &e) {
         std::cerr << e.what() << std::endl;
     }
@@ -225,14 +230,18 @@ CompilerValue *CppCodeBuilder::addLoopIndex()
 
 CompilerValue *CppCodeBuilder::addLocalVariableValue(CompilerLocalVariable *variable)
 {
-    // TODO: Add support for local variables
-    return addConstValue(Value());
+    auto ret = createOp(CppInstruction::Type::ReadLocalVariable, variable->type(), variable->type(), { variable->ptr() });
+    ret->isRawValue = TypeUtils::isSingleType(variable->type());
+    return ret;
 }
 
 CompilerValue *CppCodeBuilder::addVariableValue(Variable *variable)
 {
-    // TODO: Add support for variables
-    return addConstValue(Value());
+    CppInstruction ins(CppInstruction::Type::ReadVariable, m_loopCondition);
+    ins.targetVariable = variable;
+    auto ret = createOp(ins, Compiler::StaticType::Unknown);
+    ret->isRawValue = false;
+    return ret;
 }
 
 CompilerValue *CppCodeBuilder::addListContents(List *list)
@@ -449,8 +458,8 @@ CompilerValue *CppCodeBuilder::createSelect(CompilerValue *cond, CompilerValue *
 
 CompilerLocalVariable *CppCodeBuilder::createLocalVariable(Compiler::StaticType type)
 {
-    // TODO: Complete this
-    CompilerValue *ptr = addConstValue(Value());
+    auto ptr = createOp(CppInstruction::Type::CreateLocalVariable, type);
+    ptr->isRawValue = TypeUtils::isSingleType(type);
     auto var = std::make_shared<CompilerLocalVariable>(ptr);
     m_localVars.push_back(var);
     return var.get();
@@ -458,12 +467,14 @@ CompilerLocalVariable *CppCodeBuilder::createLocalVariable(Compiler::StaticType 
 
 void CppCodeBuilder::createLocalVariableWrite(CompilerLocalVariable *variable, CompilerValue *value)
 {
-    // TODO: Add support for local variables
+    createOp(CppInstruction::Type::WriteLocalVariable, Compiler::StaticType::Void, variable->type(), { variable->ptr(), value });
 }
 
 void CppCodeBuilder::createVariableWrite(Variable *variable, CompilerValue *value)
 {
-    // TODO: Add support for variables
+    CppInstruction ins(CppInstruction::Type::WriteVariable, m_loopCondition);
+    ins.targetVariable = variable;
+    createOp(ins, Compiler::StaticType::Void, Compiler::StaticType::Unknown, { value });
 }
 
 void CppCodeBuilder::createListClear(List *list)

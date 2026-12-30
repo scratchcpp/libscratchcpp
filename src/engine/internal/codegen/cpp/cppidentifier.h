@@ -21,10 +21,11 @@ class CppIdentifier
             Pointer,
             Value,
             ValueData,
+            ValueDataPointer,
             ValueType,
             ContextPointer,
             TargetPointer,
-            VariablePointerArray,
+            ValueDataPointerArray,
             ListPointerArray,
             StringPtrArray
         };
@@ -57,10 +58,11 @@ class CppIdentifier
             { Type::Pointer, { "void *", false, true, false } },
             { Type::Value, { "Value", true, false, false } },
             { Type::ValueData, { "ValueData", true, false, false } },
+            { Type::ValueDataPointer, { "ValueData *", true, true, false } },
             { Type::ValueType, { "ValueType", false, false, false } },
             { Type::ContextPointer, { "ExecutionContext *", true, true, false } },
             { Type::TargetPointer, { "Target *", true, true, false } },
-            { Type::VariablePointerArray, { "Variable **", false, true, true } },
+            { Type::ValueDataPointerArray, { "ValueData **", false, true, true } },
             { Type::ListPointerArray, { "List **", false, true, true } },
             { Type::StringPtrArray, { "StringPtr **", false, true, true } }
         };

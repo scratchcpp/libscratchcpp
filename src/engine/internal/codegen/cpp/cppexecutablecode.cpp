@@ -4,6 +4,7 @@
 #include <scratchcpp/promise.h>
 #include <scratchcpp/thread.h>
 #include <scratchcpp/target.h>
+#include <scratchcpp/stage.h>
 #include <scratchcpp/variable.h>
 #include <scratchcpp/list.h>
 #include <scratchcpp/iengine.h>
@@ -103,6 +104,12 @@ bool CppExecutableCode::isFinished(ExecutionContext *context) const
 std::shared_ptr<ExecutionContext> CppExecutableCode::createExecutionContext(Thread *thread) const
 {
     return std::make_shared<CppExecutionContext>(m_ctx, thread);
+}
+
+ValueData *CppExecutableCode::stageVariableData(ExecutionContext *ctx, size_t index) const
+{
+    IEngine *engine = ctx->engine() ? ctx->engine() : m_ctx->engine();
+    return engine->stage()->variableData()[index];
 }
 
 void CppExecutableCode::runScript(ExecutionContext *ctx, Target *target, ValueData **targetVariables, List **targetLists, void **objects)

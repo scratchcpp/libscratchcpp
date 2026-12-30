@@ -10,11 +10,14 @@
 #include <engine/internal/codegen/cpp/cppcodegenerator.h>
 #include <engine/internal/codegen/cpp/cppcodesaver.h>
 #include <engine/internal/codegen/cpp/cppcompilercontext.h>
+#include <engine/internal/codegen/cpp/cppconstant.h>
+#include <engine/internal/codegen/cpp/cppinstruction.h>
 #include <engine/internal/codegen/cpp/cppvalue.h>
 #include <engine/internal/codegen/cpp/cppexecutablecode.h>
 #include <engine/internal/codegen/codebuilderfactory.h>
 #include <engine/internal/codegen/icodebuilder.h>
 #include <scratchcpp/stage.h>
+#include <scratchcpp/variable.h>
 #include <scratchcpp/sprite.h>
 #include <enginemock.h>
 
@@ -59,6 +62,74 @@ TEST(CppCodeGeneratorTest, StringReturnValueCanBePassedToAnotherCall)
 
     const std::string source = codeGen.finalize();
     EXPECT_NE(source.find("test_print_string(string0)"), std::string::npos);
+}
+
+TEST(CppCodeGeneratorTest, VariableCacheSynchronizesOnlyAtNonWarpYields)
+{
+    using Type = Compiler::StaticType;
+    Sprite sprite;
+    auto variable = std::make_shared<Variable>("id", "counter");
+    sprite.addVariable(variable);
+    CppInstruction write(CppInstruction::Type::WriteVariable, false);
+    write.targetVariable = variable.get();
+    CppConstant number(Type::Number, 10);
+
+    for (bool warp : { false, true }) {
+        CppCodeGenerator codeGen(&sprite);
+        codeGen.prepareVariables(&write, warp);
+        codeGen.emitVariableWrite(variable.get(), Type::Number, &number, Type::Number);
+        codeGen.emitYield();
+        const std::string source = codeGen.finalize();
+        const auto store = source.find("stackVariable0.numberValue = 10.0;");
+        const auto sync = source.find("if (variableChanged0)");
+
+        ASSERT_NE(store, std::string::npos) << source;
+
+        if (warp) {
+            EXPECT_EQ(sync, std::string::npos) << source;
+        } else {
+            ASSERT_NE(sync, std::string::npos) << source;
+            EXPECT_GT(sync, store);
+            EXPECT_NE(source.find("= stackVariable0;", sync), std::string::npos) << source;
+            EXPECT_NE(source.find("stackVariable0 = ", sync), std::string::npos) << source;
+        }
+    }
+}
+
+TEST(CppCodeGeneratorTest, KnownNumberStoreNeedsNoTypeDispatch)
+{
+    CppCodeGenerator codeGen;
+    CppValue number(Compiler::StaticType::Number);
+    number.isRawValue = true;
+    codeGen.createCall("test_get_number", CppIdentifier::Type::Double, &number, false, false, {});
+    CppNamedIdentifier dst(CppIdentifier::Type::ValueDataPointer, "destination");
+    codeGen.emitValueStore(&dst, Compiler::StaticType::Number, &number, number.type());
+
+    const std::string source = codeGen.finalize();
+    EXPECT_NE(source.find("destination->numberValue = "), std::string::npos) << source;
+    EXPECT_EQ(source.find("destination->type"), std::string::npos) << source;
+    EXPECT_EQ(source.find("switch ("), std::string::npos) << source;
+    EXPECT_EQ(source.find("value_assign_"), std::string::npos) << source;
+}
+
+TEST(CppCodeGeneratorTest, VariableStoreRestrictsSourceAndDestinationCases)
+{
+    using Type = Compiler::StaticType;
+    CppCodeGenerator codeGen;
+    CppValue value(Type::Number | Type::String);
+    codeGen.createCall("native_value", CppIdentifier::Type::ValueData, &value, false, false, {});
+    CppNamedIdentifier dst(CppIdentifier::Type::ValueDataPointer, "destination");
+    codeGen.emitValueStore(&dst, Type::Bool | Type::String, &value, value.type());
+
+    const std::string source = codeGen.finalize();
+    EXPECT_NE(source.find("case ValueType::Number:"), std::string::npos) << source;
+    EXPECT_NE(source.find("case ValueType::Bool:"), std::string::npos) << source;
+    EXPECT_NE(source.find("case ValueType::String:"), std::string::npos) << source;
+    EXPECT_EQ(source.find("boolValue"), std::string::npos) << source;
+    EXPECT_NE(source.find("string_pool_free(destination->stringValue)"), std::string::npos) << source;
+    EXPECT_NE(source.find("destination->stringValue = string_pool_new()"), std::string::npos) << source;
+    EXPECT_NE(source.find("string_assign(destination->stringValue,"), std::string::npos) << source;
+    EXPECT_EQ(source.find("value_assign_copy"), std::string::npos) << source;
 }
 
 TEST(CppCodeGeneratorTest, ReporterReturnsBoxedResult)

@@ -40,6 +40,8 @@ class LIBSCRATCHCPP_TEST_EXPORT CppExecutableCode : public ExecutableCode
         virtual std::shared_ptr<ExecutionContext> createExecutionContext(Thread *thread) const override final;
 
     protected:
+        ValueData *stageVariableData(ExecutionContext *ctx, size_t index) const;
+
         virtual void runScript(ExecutionContext *ctx, Target *target, ValueData **targetVariables, List **targetLists, void **objects);
         virtual ValueData runReporter(ExecutionContext *ctx, Target *target, ValueData **targetVariables, List **targetLists, void **objects);
         virtual bool runPredicate(ExecutionContext *ctx, Target *target, ValueData **targetVariables, List **targetLists, void **objects);

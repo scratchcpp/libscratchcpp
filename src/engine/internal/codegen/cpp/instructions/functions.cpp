@@ -26,7 +26,8 @@ ProcessResult Functions::process(CppInstruction *ins)
 
 CppInstruction *Functions::buildFunctionCall(CppInstruction *ins)
 {
-    // TODO: Synchronize variables
+    m_codeGen.syncVariables();
+
     std::vector<const CppIdentifier *> args;
 
     const auto &insArgs = ins->getArgs();

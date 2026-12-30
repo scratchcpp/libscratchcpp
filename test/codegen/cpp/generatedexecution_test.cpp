@@ -7,7 +7,10 @@
 #include <scratchcpp/executablecode.h>
 #include <scratchcpp/executioncontext.h>
 #include <scratchcpp/script.h>
+#include <scratchcpp/sprite.h>
+#include <scratchcpp/stage.h>
 #include <scratchcpp/thread.h>
+#include <scratchcpp/variable.h>
 #include <scratchcpp/value.h>
 #include <engine/internal/codegen/cpp/cppexecutioncontext.h>
 
@@ -99,6 +102,187 @@ TEST_F(GeneratedCppExecutionTest, PredicateReturnsNativeResult)
         auto ctx = createContext(code);
         EXPECT_EQ(code->runPredicate(ctx.get()), expected);
     }
+}
+
+TEST_F(GeneratedCppExecutionTest, VariableReadsUseRunningTargetAndPreserveStrings)
+{
+    Stage stage;
+    Sprite original;
+    Sprite other;
+    auto global = std::make_shared<Variable>("global", "global", 42);
+    auto local = std::make_shared<Variable>("local", "local", "original");
+    auto otherLocal = local->clone();
+    stage.addVariable(global);
+    original.addVariable(local);
+    other.addVariable(otherLocal);
+    EXPECT_CALL(m_utils.engine(), stage()).WillRepeatedly(testing::Return(&stage));
+
+    auto *builder = m_utils.createBuilder(&original, true);
+    auto *snapshot = builder->addVariableValue(local.get());
+    builder->createVariableWrite(local.get(), builder->addVariableValue(global.get()));
+    builder->createVariableWrite(global.get(), snapshot);
+    auto code = builder->build();
+
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+
+    Script script(&original, nullptr, nullptr);
+    script.setCode(code);
+    Thread thread(&other, &m_utils.engine(), &script);
+    const Value values[] = { 42, true, "snapshot" };
+
+    for (const auto &source : values) {
+        for (const auto &destination : values) {
+            global->setValue(source);
+            otherLocal->setValue(destination);
+            auto ctx = code->createExecutionContext(&thread);
+            code->run(ctx.get());
+
+            EXPECT_EQ(local->value(), "original");
+            EXPECT_EQ(otherLocal->value().type(), source.type());
+            EXPECT_EQ(otherLocal->value(), source);
+            EXPECT_EQ(global->value().type(), destination.type());
+            EXPECT_EQ(global->value(), destination);
+        }
+    }
+}
+
+TEST_F(GeneratedCppExecutionTest, SyncsLoopWritesBeforeNativeCallsAndStop)
+{
+    Sprite sprite;
+    auto variable = std::make_shared<Variable>("id", "counter", 10);
+    sprite.addVariable(variable);
+
+    auto *builder = m_utils.createBuilder(&sprite, true);
+    builder->beginRepeatLoop(builder->addConstValue(2));
+    builder->addTargetFunctionCall("test_print_first_local_variable", Compiler::StaticType::Void, {}, {});
+    builder->createVariableWrite(variable.get(), builder->addLoopIndex());
+    builder->endLoop();
+    builder->createStop();
+    builder->createVariableWrite(variable.get(), builder->addConstValue(99));
+    auto code = builder->build();
+
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+
+    Script script(&sprite, nullptr, nullptr);
+    script.setCode(code);
+    Thread thread(&sprite, &m_utils.engine(), &script);
+    auto ctx = code->createExecutionContext(&thread);
+    testing::internal::CaptureStdout();
+    code->run(ctx.get());
+
+    EXPECT_EQ(testing::internal::GetCapturedStdout(), "10\n0\n");
+    EXPECT_EQ(variable->value(), 1);
+}
+
+TEST_F(GeneratedCppExecutionTest, InvalidatedTargetSkipsPendingVariableWrites)
+{
+    Sprite sprite;
+    auto variable = std::make_shared<Variable>("id", "flag", false);
+    sprite.addVariable(variable);
+
+    auto *builder = m_utils.createBuilder(&sprite, true);
+    builder->createVariableWrite(variable.get(), builder->addConstValue(true));
+    builder->invalidateTarget();
+    builder->createThreadStop();
+    auto code = builder->build();
+
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+
+    Script script(&sprite, nullptr, nullptr);
+    script.setCode(code);
+    Thread thread(&sprite, &m_utils.engine(), &script);
+    auto ctx = code->createExecutionContext(&thread);
+    code->run(ctx.get());
+
+    EXPECT_EQ(variable->value(), false);
+}
+
+TEST_F(GeneratedCppExecutionTest, TypedLocalVariables)
+{
+    auto *builder = m_utils.createReporterBuilder(nullptr);
+    auto *number = builder->createLocalVariable(Compiler::StaticType::Number);
+    auto *string = builder->createLocalVariable(Compiler::StaticType::String);
+    auto *boolean = builder->createLocalVariable(Compiler::StaticType::Bool);
+    builder->createLocalVariableWrite(number, builder->addConstValue("23"));
+    builder->createLocalVariableWrite(string, builder->addLocalVariableValue(number));
+    auto *snapshot = builder->addLocalVariableValue(string);
+    builder->createLocalVariableWrite(string, builder->addConstValue("changed"));
+    builder->createLocalVariableWrite(boolean, builder->addLocalVariableValue(number));
+    builder->createStringConcat(snapshot, builder->addLocalVariableValue(boolean));
+    auto code = builder->build();
+
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+
+    auto ctx = createContext(code);
+    ValueData result = code->runReporter(ctx.get());
+    EXPECT_EQ(Value(result).toString(), "23true");
+    value_free(&result);
+}
+
+TEST_F(GeneratedCppExecutionTest, LocalVariablesAcrossBranchesAndLoopIterations)
+{
+    using Type = Compiler::StaticType;
+    auto *builder = m_utils.createReporterBuilder(nullptr);
+    auto *total = builder->createLocalVariable(Type::Number);
+    auto *flag = builder->createLocalVariable(Type::Bool);
+    builder->beginRepeatLoop(builder->addConstValue(4));
+    {
+        auto *previous = builder->addLocalVariableValue(total);
+        builder->createLocalVariableWrite(total, builder->addConstValue(100));
+        builder->beginIfStatement(builder->addLocalVariableValue(flag));
+        {
+            builder->createLocalVariableWrite(total, builder->createAdd(previous, builder->addConstValue(2)));
+        }
+        builder->beginElseBranch();
+        {
+            builder->createLocalVariableWrite(total, builder->createAdd(previous, builder->addConstValue(1)));
+            builder->createLocalVariableWrite(flag, builder->addConstValue(true));
+        }
+        builder->endIf();
+    }
+    builder->endLoop();
+    builder->addLocalVariableValue(total);
+    auto code = builder->build();
+
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+
+    auto ctx = createContext(code);
+
+    for (int i = 0; i < 2; ++i) {
+        ValueData result = code->runReporter(ctx.get());
+        EXPECT_TRUE(value_isNumber(&result));
+        EXPECT_EQ(value_toDouble(&result), 7);
+        value_free(&result);
+    }
+}
+
+TEST_F(GeneratedCppExecutionTest, NumericLocalPreservesNaN)
+{
+    auto *builder = m_utils.createReporterBuilder(nullptr);
+    auto *local = builder->createLocalVariable(Compiler::StaticType::Number);
+    builder->createLocalVariableWrite(local, builder->addConstValue(std::numeric_limits<double>::quiet_NaN()));
+    builder->addLocalVariableValue(local);
+    auto code = builder->build();
+
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+
+    auto ctx = createContext(code);
+    ValueData result = code->runReporter(ctx.get());
+    ASSERT_EQ(result.type, ValueType::Number);
+    EXPECT_TRUE(std::isnan(result.numberValue));
+    value_free(&result);
 }
 
 // Arithmetic operators

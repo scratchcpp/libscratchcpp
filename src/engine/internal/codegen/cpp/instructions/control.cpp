@@ -109,7 +109,7 @@ CppInstruction *Control::buildSelect(CppInstruction *ins)
 
 CppInstruction *Control::buildYield(CppInstruction *ins)
 {
-    // TODO: Suspend execution when coroutine support is implemented.
+    m_codeGen.emitYield();
     return ins->getNext();
 }
 
