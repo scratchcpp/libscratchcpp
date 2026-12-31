@@ -6,8 +6,12 @@
 #include <scratchcpp/compilerconstant.h>
 #include <scratchcpp/executablecode.h>
 #include <scratchcpp/executioncontext.h>
+#include <scratchcpp/list.h>
 #include <scratchcpp/script.h>
+#include <scratchcpp/sprite.h>
+#include <scratchcpp/stage.h>
 #include <scratchcpp/thread.h>
+#include <scratchcpp/variable.h>
 #include <scratchcpp/value.h>
 #include <engine/internal/codegen/cpp/cppexecutioncontext.h>
 
@@ -98,6 +102,273 @@ TEST_F(GeneratedCppExecutionTest, PredicateReturnsNativeResult)
 #endif
         auto ctx = createContext(code);
         EXPECT_EQ(code->runPredicate(ctx.get()), expected);
+    }
+}
+
+TEST_F(GeneratedCppExecutionTest, VariableReadsUseRunningTargetAndPreserveStrings)
+{
+    Stage stage;
+    Sprite original;
+    Sprite other;
+    auto global = std::make_shared<Variable>("global", "global", 42);
+    auto local = std::make_shared<Variable>("local", "local", "original");
+    auto otherLocal = local->clone();
+    stage.addVariable(global);
+    original.addVariable(local);
+    other.addVariable(otherLocal);
+    EXPECT_CALL(m_utils.engine(), stage()).WillRepeatedly(testing::Return(&stage));
+
+    auto *builder = m_utils.createBuilder(&original, true);
+    auto *snapshot = builder->addVariableValue(local.get());
+    builder->createVariableWrite(local.get(), builder->addVariableValue(global.get()));
+    builder->createVariableWrite(global.get(), snapshot);
+    auto code = builder->build();
+
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+
+    Script script(&original, nullptr, nullptr);
+    script.setCode(code);
+    Thread thread(&other, &m_utils.engine(), &script);
+    const Value values[] = { 42, true, "snapshot" };
+
+    for (const auto &source : values) {
+        for (const auto &destination : values) {
+            global->setValue(source);
+            otherLocal->setValue(destination);
+            auto ctx = code->createExecutionContext(&thread);
+            code->run(ctx.get());
+
+            EXPECT_EQ(local->value(), "original");
+            EXPECT_EQ(otherLocal->value().type(), source.type());
+            EXPECT_EQ(otherLocal->value(), source);
+            EXPECT_EQ(global->value().type(), destination.type());
+            EXPECT_EQ(global->value(), destination);
+        }
+    }
+}
+
+TEST_F(GeneratedCppExecutionTest, SyncsLoopWritesBeforeNativeCallsAndStop)
+{
+    Sprite sprite;
+    auto variable = std::make_shared<Variable>("id", "counter", 10);
+    sprite.addVariable(variable);
+
+    auto *builder = m_utils.createBuilder(&sprite, true);
+    builder->beginRepeatLoop(builder->addConstValue(2));
+    builder->addTargetFunctionCall("test_print_first_local_variable", Compiler::StaticType::Void, {}, {});
+    builder->createVariableWrite(variable.get(), builder->addLoopIndex());
+    builder->endLoop();
+    builder->createStop();
+    builder->createVariableWrite(variable.get(), builder->addConstValue(99));
+    auto code = builder->build();
+
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+
+    Script script(&sprite, nullptr, nullptr);
+    script.setCode(code);
+    Thread thread(&sprite, &m_utils.engine(), &script);
+    auto ctx = code->createExecutionContext(&thread);
+    testing::internal::CaptureStdout();
+    code->run(ctx.get());
+
+    EXPECT_EQ(testing::internal::GetCapturedStdout(), "10\n0\n");
+    EXPECT_EQ(variable->value(), 1);
+}
+
+TEST_F(GeneratedCppExecutionTest, InvalidatedTargetSkipsPendingVariableWrites)
+{
+    Sprite sprite;
+    auto variable = std::make_shared<Variable>("id", "flag", false);
+    sprite.addVariable(variable);
+
+    auto *builder = m_utils.createBuilder(&sprite, true);
+    builder->createVariableWrite(variable.get(), builder->addConstValue(true));
+    builder->invalidateTarget();
+    builder->createThreadStop();
+    auto code = builder->build();
+
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+
+    Script script(&sprite, nullptr, nullptr);
+    script.setCode(code);
+    Thread thread(&sprite, &m_utils.engine(), &script);
+    auto ctx = code->createExecutionContext(&thread);
+    code->run(ctx.get());
+
+    EXPECT_EQ(variable->value(), false);
+}
+
+TEST_F(GeneratedCppExecutionTest, TypedLocalVariables)
+{
+    auto *builder = m_utils.createReporterBuilder(nullptr);
+    auto *number = builder->createLocalVariable(Compiler::StaticType::Number);
+    auto *string = builder->createLocalVariable(Compiler::StaticType::String);
+    auto *boolean = builder->createLocalVariable(Compiler::StaticType::Bool);
+    builder->createLocalVariableWrite(number, builder->addConstValue("23"));
+    builder->createLocalVariableWrite(string, builder->addLocalVariableValue(number));
+    auto *snapshot = builder->addLocalVariableValue(string);
+    builder->createLocalVariableWrite(string, builder->addConstValue("changed"));
+    builder->createLocalVariableWrite(boolean, builder->addLocalVariableValue(number));
+    builder->createStringConcat(snapshot, builder->addLocalVariableValue(boolean));
+    auto code = builder->build();
+
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+
+    auto ctx = createContext(code);
+    ValueData result = code->runReporter(ctx.get());
+    EXPECT_EQ(Value(result).toString(), "23true");
+    value_free(&result);
+}
+
+TEST_F(GeneratedCppExecutionTest, LocalVariablesAcrossBranchesAndLoopIterations)
+{
+    using Type = Compiler::StaticType;
+    auto *builder = m_utils.createReporterBuilder(nullptr);
+    auto *total = builder->createLocalVariable(Type::Number);
+    auto *flag = builder->createLocalVariable(Type::Bool);
+    builder->beginRepeatLoop(builder->addConstValue(4));
+    {
+        auto *previous = builder->addLocalVariableValue(total);
+        builder->createLocalVariableWrite(total, builder->addConstValue(100));
+        builder->beginIfStatement(builder->addLocalVariableValue(flag));
+        {
+            builder->createLocalVariableWrite(total, builder->createAdd(previous, builder->addConstValue(2)));
+        }
+        builder->beginElseBranch();
+        {
+            builder->createLocalVariableWrite(total, builder->createAdd(previous, builder->addConstValue(1)));
+            builder->createLocalVariableWrite(flag, builder->addConstValue(true));
+        }
+        builder->endIf();
+    }
+    builder->endLoop();
+    builder->addLocalVariableValue(total);
+    auto code = builder->build();
+
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+
+    auto ctx = createContext(code);
+
+    for (int i = 0; i < 2; ++i) {
+        ValueData result = code->runReporter(ctx.get());
+        EXPECT_TRUE(value_isNumber(&result));
+        EXPECT_EQ(value_toDouble(&result), 7);
+        value_free(&result);
+    }
+}
+
+TEST_F(GeneratedCppExecutionTest, NumericLocalPreservesNaN)
+{
+    auto *builder = m_utils.createReporterBuilder(nullptr);
+    auto *local = builder->createLocalVariable(Compiler::StaticType::Number);
+    builder->createLocalVariableWrite(local, builder->addConstValue(std::numeric_limits<double>::quiet_NaN()));
+    builder->addLocalVariableValue(local);
+    auto code = builder->build();
+
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+
+    auto ctx = createContext(code);
+    ValueData result = code->runReporter(ctx.get());
+    ASSERT_EQ(result.type, ValueType::Number);
+    EXPECT_TRUE(std::isnan(result.numberValue));
+    value_free(&result);
+}
+
+TEST_F(GeneratedCppExecutionTest, ListMutationsUseRunningTargetAndReuseStorage)
+{
+    Stage stage;
+    Sprite original;
+    Sprite other;
+    auto global = std::make_shared<List>("global", "output");
+    auto local = std::make_shared<List>("local", "items");
+    auto otherList = std::make_shared<List>("local", "items");
+    stage.addList(global);
+    original.addList(local);
+    other.addList(otherList);
+    local->append("original");
+    otherList->append("snapshot");
+    EXPECT_CALL(m_utils.engine(), stage()).WillRepeatedly(testing::Return(&stage));
+
+    auto *builder = m_utils.createBuilder(&original, true);
+    auto *zero = builder->addConstValue(0);
+    auto *snapshot = builder->addListItem(local.get(), zero);
+    builder->createListClear(local.get());
+    builder->createListAppend(local.get(), builder->addConstValue(12));
+    builder->createListInsert(local.get(), builder->addListSize(local.get()), snapshot);
+    builder->createListReplace(local.get(), zero, builder->addConstValue(true));
+    builder->createListAppend(global.get(), builder->addListContents(local.get()));
+    builder->createListRemove(local.get(), zero);
+    builder->createListAppend(global.get(), builder->addListSize(local.get()));
+    builder->createListAppend(global.get(), builder->addListItem(local.get(), zero));
+    auto code = builder->build();
+
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+
+    Script script(&original, nullptr, nullptr);
+    script.setCode(code);
+    Thread thread(&other, &m_utils.engine(), &script);
+    auto ctx = code->createExecutionContext(&thread);
+    code->run(ctx.get());
+
+    EXPECT_EQ(local->toString(), "original");
+    EXPECT_EQ(otherList->toString(), "snapshot");
+    EXPECT_EQ(global->toString(), "true snapshot 1 snapshot");
+}
+
+TEST_F(GeneratedCppExecutionTest, ListSearchAndIndexBounds)
+{
+    Sprite sprite;
+    auto items = std::make_shared<List>("items", "items");
+    auto results = std::make_shared<List>("results", "results");
+    sprite.addList(items);
+    sprite.addList(results);
+
+    for (bool warp : { false, true }) {
+        auto *builder = m_utils.createBuilder(&sprite, warp);
+        builder->createListClear(items.get());
+        builder->createListClear(results.get());
+        builder->createListAppend(items.get(), builder->addConstValue("Alpha"));
+        builder->createListAppend(items.get(), builder->addConstValue(42));
+        builder->createListAppend(items.get(), builder->addConstValue("ALPHA"));
+        builder->yield();
+        builder->createListRemove(items.get(), builder->addConstValue(-1));
+        builder->createListInsert(items.get(), builder->addConstValue(4), builder->addConstValue(false));
+        builder->createListReplace(items.get(), builder->addConstValue(3), builder->addConstValue(false));
+        builder->createListAppend(results.get(), builder->addListItemIndex(items.get(), builder->addConstValue("alpha")));
+        builder->createListAppend(results.get(), builder->addListContains(items.get(), builder->addConstValue("42")));
+        builder->createListAppend(results.get(), builder->addListItemIndex(items.get(), builder->addConstValue("missing")));
+        builder->createListAppend(results.get(), builder->addListItem(items.get(), builder->addConstValue(1.9)));
+        builder->createListAppend(results.get(), builder->addListItem(items.get(), builder->addConstValue(3)));
+        auto code = builder->build();
+
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+        continue;
+#endif
+
+        Script script(&sprite, nullptr, nullptr);
+        script.setCode(code);
+        Thread thread(&sprite, &m_utils.engine(), &script);
+        auto ctx = code->createExecutionContext(&thread);
+        code->run(ctx.get());
+
+        EXPECT_EQ(items->toString(), "Alpha 42 ALPHA");
+        ASSERT_EQ(results->size(), 5);
+        EXPECT_EQ(results->toString(), "0 true -1 42 ");
+        EXPECT_EQ((*results)[4].type, ValueType::String);
     }
 }
 

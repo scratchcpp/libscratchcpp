@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
+#include <scratchcpp/list.h>
+#include <scratchcpp/target.h>
+#include <scratchcpp/variable.h>
 #include <optional>
 #include <unordered_set>
 
@@ -8,6 +11,7 @@
 #include "cppfunctioncall.h"
 #include "cppswitch.h"
 #include "cppvalue.h"
+#include "cppinstruction.h"
 #include "cppconstidentifier.h"
 #include "../typeutils.h"
 
@@ -28,23 +32,26 @@ const std::unordered_map<CppCodeGenerator::Header, std::string> CppCodeGenerator
     { Header::Cstring, "<cstring>" },
     { Header::Value, "<scratchcpp/value.h>" },
     { Header::StringPtr, "<scratchcpp/stringptr.h>" },
+    { Header::StringPool, "<scratchcpp/string_pool.h>" },
     { Header::StringFunctions, "<scratchcpp/string_functions.h>" },
     { Header::ValueData, "<scratchcpp/valuedata.h>" },
     { Header::ValueFunctions, "<scratchcpp/value_functions.h>" },
     { Header::Functions, "\"cppfunctions.h\"" },
     { Header::OwnedValue, "\"cppownedvalue.h\"" },
     { Header::ExecutionContext, "<scratchcpp/executioncontext.h>" },
+    { Header::List, "<scratchcpp/list.h>" },
     { Header::Target, "<scratchcpp/target.h>" }
 };
 
 const std::unordered_map<CppCodeGenerator::FuncParam, CppNamedIdentifier> CppCodeGenerator::m_funcParams = {
     { FuncParam::Context, CppNamedIdentifier(CppIdentifier::Type::ContextPointer, "ctx", false) },
     { FuncParam::Target, CppNamedIdentifier(CppIdentifier::Type::TargetPointer, "target", false) },
-    { FuncParam::TargetVariables, CppNamedIdentifier(CppIdentifier::Type::VariablePointerArray, "targetVariables", false) },
+    { FuncParam::TargetVariables, CppNamedIdentifier(CppIdentifier::Type::ValueDataPointerArray, "targetVariables", false) },
     { FuncParam::TargetLists, CppNamedIdentifier(CppIdentifier::Type::ListPointerArray, "targetLists", false) }
 };
 
-CppCodeGenerator::CppCodeGenerator() :
+CppCodeGenerator::CppCodeGenerator(Target *target) :
+    m_target(target),
     m_stringArray(CppIdentifier::Type::StringPtrArray, "stringArray", true)
 {
 }
@@ -231,8 +238,14 @@ void CppCodeGenerator::beginBlock(const std::string &keyword, const CppExpressio
     m_codeStream.indent();
 }
 
-void CppCodeGenerator::beginIf(const CppExpression &condition) { beginBlock("if", condition); }
-void CppCodeGenerator::beginWhile(const CppExpression &condition) { beginBlock("while", condition); }
+void CppCodeGenerator::beginIf(const CppExpression &condition)
+{
+    beginBlock("if", condition);
+}
+void CppCodeGenerator::beginWhile(const CppExpression &condition)
+{
+    beginBlock("while", condition);
+}
 
 void CppCodeGenerator::beginElse()
 {
@@ -253,10 +266,13 @@ void CppCodeGenerator::endBlock()
 
 void CppCodeGenerator::emitStop(bool threadStop)
 {
+    syncVariables();
+
     if (threadStop && m_codeType == Compiler::CodeType::Script) {
         includeHeader(Header::Functions);
         emitStatement(CppExpression::call("cpp_stop_thread", { contextExpression() }));
     }
+
     if (m_codeType == Compiler::CodeType::Reporter)
         emitStatement("return ValueData{}");
     else if (m_codeType == Compiler::CodeType::HatPredicate)
@@ -269,6 +285,9 @@ void CppCodeGenerator::emitInvalidateTarget()
 {
     includeHeader(Header::Functions);
     emitStatement(CppExpression::call("cpp_invalidate_target", { contextExpression() }));
+
+    if (m_targetValid)
+        emitAssignment(m_targetValid, "false");
 }
 
 void CppCodeGenerator::setCodeType(Compiler::CodeType codeType, CppValue *returnValue)
@@ -426,9 +445,43 @@ const CppNamedIdentifier *CppCodeGenerator::createStringResult(CppValue *value)
     return result;
 }
 
+namespace
+{
+
+const char *valueMember(Compiler::StaticType type)
+{
+    switch (type) {
+        case Compiler::StaticType::Number:
+            return "numberValue";
+        case Compiler::StaticType::Bool:
+            return "boolValue";
+        case Compiler::StaticType::String:
+            return "stringValue";
+        default:
+            throw std::runtime_error("unsupported value type");
+    }
+}
+
+const char *valueTypeName(Compiler::StaticType type)
+{
+    switch (type) {
+        case Compiler::StaticType::Number:
+            return "ValueType::Number";
+        case Compiler::StaticType::Bool:
+            return "ValueType::Bool";
+        case Compiler::StaticType::String:
+            return "ValueType::String";
+        default:
+            throw std::runtime_error("unsupported value type");
+    }
+}
+
+} // namespace
+
 void CppCodeGenerator::visitValue(CppValue *value, const std::function<void(Compiler::StaticType, const CppExpression &)> &visitor)
 {
     const auto type = value->type();
+
     if (value->isConst() || value->isRawValue) {
         // Numeric casts normally replace constant NaN with zero. Comparisons need the original value.
         if (value->isConst() && type == Compiler::StaticType::Number && std::isnan(value->constValue().data().numberValue)) {
@@ -438,44 +491,102 @@ void CppCodeGenerator::visitValue(CppValue *value, const std::function<void(Comp
             visitor(type, expression(castStringValue(value)));
         else
             visitor(type, expression(castValue(value, type)));
+
         return;
     }
 
     const auto *source = static_cast<const CppNamedIdentifier *>(castValue(value, Compiler::StaticType::Unknown));
-    const auto member = [](Compiler::StaticType type) {
-        switch (type) {
-            case Compiler::StaticType::Number:
-                return "numberValue";
-            case Compiler::StaticType::Bool:
-                return "boolValue";
-            case Compiler::StaticType::String:
-                return "stringValue";
-            default:
-                throw std::runtime_error("unsupported value type");
-        }
-    };
-    if (TypeUtils::isSingleType(type)) {
-        visitor(type, CppExpression::member(source, member(type)));
+    visitType(source, type, [&](Compiler::StaticType fromType) { visitor(fromType, CppExpression::member(source, valueMember(fromType))); });
+}
+
+void CppCodeGenerator::visitType(const CppNamedIdentifier *value, Compiler::StaticType types, const std::function<void(Compiler::StaticType)> &visitor)
+{
+    if (TypeUtils::isSingleType(types)) {
+        visitor(types);
         return;
     }
 
-    const auto *valueType = createTemporary(CppIdentifier::Type::ValueType, "valueType", CppExpression::member(source, "type"));
-    CppSwitch sw(m_codeStream, valueType);
-    for (const auto fromType : { Compiler::StaticType::Number, Compiler::StaticType::Bool, Compiler::StaticType::String }) {
-        if ((type & fromType) != fromType)
+    const auto *tag = createTemporary(CppIdentifier::Type::ValueType, "valueType", CppExpression::member(value, "type"));
+    CppSwitch sw(m_codeStream, tag);
+
+    for (const auto type : { Compiler::StaticType::Number, Compiler::StaticType::Bool, Compiler::StaticType::String }) {
+        if ((types & type) != type)
             continue;
-        const char *name = fromType == Compiler::StaticType::Number ? "Number" : fromType == Compiler::StaticType::Bool ? "Bool" : "String";
-        sw.addCase(std::string("ValueType::") + name);
-        visitor(fromType, CppExpression::member(source, member(fromType)));
-        m_codeStream.beginLine();
-        m_codeStream.addToLine("break;");
-        m_codeStream.endLine();
+
+        sw.addCase(valueTypeName(type));
+        visitor(type);
+        emitStatement("break");
     }
+
     sw.addDefaultCase("");
-    m_codeStream.beginLine();
-    m_codeStream.addToLine("__builtin_unreachable();");
-    m_codeStream.endLine();
+    emitStatement("__builtin_unreachable()");
     sw.close();
+}
+
+void CppCodeGenerator::emitTypedStore(const CppNamedIdentifier *dst, Compiler::StaticType dstTypes, Compiler::StaticType type, const CppExpression &value)
+{
+    const auto member = CppExpression::member(dst, valueMember(type));
+
+    visitType(dst, dstTypes, [&](Compiler::StaticType oldType) {
+        if (type == Compiler::StaticType::String) {
+            includeHeader(Header::StringFunctions);
+
+            if (oldType != type) {
+                includeHeader(Header::StringPool);
+                emitAssignment(member, CppExpression::call("string_pool_new"));
+            }
+
+            emitStatement(CppExpression::call("string_assign", { member, value }));
+        } else {
+            if (oldType == Compiler::StaticType::String) {
+                includeHeader(Header::StringPool);
+                emitStatement(CppExpression::call("string_pool_free", { CppExpression::member(dst, "stringValue") }));
+            }
+
+            emitAssignment(member, value);
+        }
+
+        if (oldType != type)
+            emitAssignment(CppExpression::member(dst, "type"), valueTypeName(type));
+    });
+}
+
+void CppCodeGenerator::emitValueStore(const CppNamedIdentifier *dst, Compiler::StaticType dstType, CppValue *value, Compiler::StaticType valueType)
+{
+    // Typed locals and optimized numeric string constants may require conversion.
+    if (TypeUtils::isSingleType(valueType) && valueType != value->type()) {
+        const auto *converted = valueType == Compiler::StaticType::String ? castStringValue(value) : castValue(value, valueType);
+        emitTypedStore(dst, dstType, valueType, expression(converted));
+        return;
+    }
+
+    visitValue(value, [&](Compiler::StaticType type, const CppExpression &expr) { emitTypedStore(dst, dstType, type, expr); });
+}
+
+void CppCodeGenerator::emitValueRead(CppValue *result, const CppNamedIdentifier *src, Compiler::StaticType sourceTypes)
+{
+    const auto types = result->type();
+    result->isRawValue = TypeUtils::isSingleType(types);
+    const auto *dst = getNamedIdentifier(result, getType(types), "variableValue", true);
+
+    visitType(src, types & sourceTypes, [&](Compiler::StaticType type) {
+        auto value = CppExpression::member(src, valueMember(type));
+
+        // Preserve the string if the variable is overwritten before this read is used.
+        if (type == Compiler::StaticType::String) {
+            includeHeader(Header::StringFunctions);
+            const auto *storage = addStringAlloca();
+            emitStatement(CppExpression::call("string_assign", { expression(storage), value }));
+            value = expression(storage);
+        }
+
+        if (result->isRawValue) {
+            emitAssignment(dst, value);
+        } else {
+            emitAssignment(CppExpression::member(dst, valueMember(type)), value);
+            emitAssignment(CppExpression::member(dst, "type"), valueTypeName(type));
+        }
+    });
 }
 
 void CppCodeGenerator::emitIfElse(const CppExpression &condition, const std::function<void()> &ifTrue, const std::function<void()> &ifFalse)
@@ -538,11 +649,7 @@ void CppCodeGenerator::createCall(const std::string &name, CppIdentifier::Type r
     std::unique_ptr<CppAssignment> strAssignment;
 
     if (retType != CppIdentifier::Type::StringPtr) {
-        const auto *result = getNamedIdentifier(retValue, retType, "ret", true);
-        if (retType == CppIdentifier::Type::ValueData) {
-            includeHeader(Header::OwnedValue);
-            m_ownedValues.insert(result);
-        }
+        const auto *result = retType == CppIdentifier::Type::ValueData ? createOwnedValue(retValue, "ret") : getNamedIdentifier(retValue, retType, "ret", true);
         strAssignment = std::make_unique<CppAssignment>(m_codeStream, result);
     }
 
@@ -725,6 +832,192 @@ std::string CppCodeGenerator::toExpression(const CppIdentifier *identifier)
         return "&" + named->name;
 
     return named->name;
+}
+
+CppExpression CppCodeGenerator::ListStorage::call(const std::string &method, std::vector<CppExpression> args) const
+{
+    return CppExpression::call(ptr->name + "->" + method, std::move(args));
+}
+
+CppExpression CppCodeGenerator::ListStorage::data() const
+{
+    // The address of the data pointer is stable even when the list grows.
+    return CppExpression::unary("*", CppExpression(dataPtr->name));
+}
+
+CppExpression CppCodeGenerator::ListStorage::runtimeSize() const
+{
+    return CppExpression::unary("*", CppExpression(sizePtr->name));
+}
+
+CppExpression CppCodeGenerator::ListStorage::length() const
+{
+    return size ? CppExpression(size->name) : runtimeSize();
+}
+
+void CppCodeGenerator::prepareList(List *list)
+{
+    Target *owner = list->target();
+
+    if (!owner || (owner != m_target && !owner->isStage()))
+        throw std::runtime_error("list does not belong to the script target or stage");
+
+    includeHeader(Header::List);
+    const auto &lists = owner->lists();
+
+    for (size_t i = 0; i < lists.size(); ++i) {
+        if (lists[i].get() != list)
+            continue;
+
+        const CppExpression index(std::to_string(i));
+        const auto ptr = owner == m_target ? CppExpression::subscript(expression(getParam(FuncParam::TargetLists)), index)
+                                           : CppExpression::call("stageList", { contextExpression(), index });
+        auto &storage = m_lists[list];
+        storage.ptr = createTemporary(CppIdentifier::Type::ListPointer, "list", ptr);
+        storage.dataPtr = createTemporary(CppIdentifier::Type::ListDataPointer, "listData", storage.call("dataPtr"));
+        storage.sizePtr = createTemporary(CppIdentifier::Type::SizePointer, "listSizePtr", storage.call("sizePtr"));
+        storage.allocatedSizePtr = createTemporary(CppIdentifier::Type::ConstSizePointer, "listCapacity", storage.call("allocatedSizePtr"));
+
+        if (m_warp) {
+            includeHeader(Header::Cstdint);
+            storage.size = createNamedIdentifier(CppIdentifier::Type::UInt64, "listSize", true);
+            storage.types = createNamedIdentifier(CppIdentifier::Type::UInt64, "listTypes", true);
+        }
+
+        return;
+    }
+
+    throw std::runtime_error("list missing from its target");
+}
+
+void CppCodeGenerator::reloadLists()
+{
+    for (const auto &[list, storage] : m_lists) {
+        if (!storage.size)
+            continue;
+
+        emitAssignment(storage.size, storage.runtimeSize());
+        emitAssignment(storage.types, CppExpression(std::to_string(static_cast<unsigned>(Compiler::StaticType::Unknown))));
+    }
+}
+
+void CppCodeGenerator::prepareVariables(CppInstruction *first, bool warp)
+{
+    m_warp = warp;
+
+    // Discover variables before emitting any branches or loops, including calls
+    // that precede a write in the loop body but follow it on the next iteration.
+    for (auto *ins = first; ins; ins = ins->getNext()) {
+        if (ins->targetList && !m_lists.count(ins->targetList))
+            prepareList(ins->targetList);
+
+        if (ins->type == CppInstruction::Type::InvalidateTarget && !m_targetValid)
+            m_targetValid = createTemporary(CppIdentifier::Type::Bool, "targetValid", "true");
+
+        if (ins->type != CppInstruction::Type::ReadVariable && ins->type != CppInstruction::Type::WriteVariable)
+            continue;
+
+        auto &storage = m_variables[ins->targetVariable];
+
+        if (!storage.runtime) {
+            storage.runtime = variablePointer(ins->targetVariable);
+            storage.stack = createNamedIdentifier(CppIdentifier::Type::ValueData, "stackVariable", true);
+        }
+
+        if (ins->type == CppInstruction::Type::WriteVariable && !storage.changed)
+            storage.changed = createNamedIdentifier(CppIdentifier::Type::Bool, "variableChanged", true);
+    }
+
+    reloadVariables();
+    reloadLists();
+}
+
+void CppCodeGenerator::reloadVariables()
+{
+    // Match LLVM's shallow ValueData copies. String storage belongs to the variable.
+    for (const auto &[variable, storage] : m_variables) {
+        emitAssignment(storage.stack, CppExpression::unary("*", expression(storage.runtime)));
+
+        if (storage.changed)
+            emitAssignment(storage.changed, "false");
+    }
+}
+
+void CppCodeGenerator::syncVariables()
+{
+    if (m_variables.empty())
+        return;
+
+    if (m_targetValid)
+        beginIf(expression(m_targetValid));
+
+    for (const auto &[variable, storage] : m_variables) {
+        if (!storage.changed)
+            continue;
+
+        beginIf(expression(storage.changed));
+        emitAssignment(CppExpression::unary("*", expression(storage.runtime)), CppExpression(storage.stack->name));
+        emitAssignment(storage.changed, "false");
+        endBlock();
+    }
+
+    if (m_targetValid)
+        endBlock();
+}
+
+void CppCodeGenerator::emitYield()
+{
+    if (m_warp)
+        return;
+
+    syncVariables();
+    // TODO: Suspend execution here when coroutine support is implemented.
+    reloadVariables();
+    reloadLists();
+}
+
+void CppCodeGenerator::emitVariableWrite(Variable *variable, Compiler::StaticType dstType, CppValue *value, Compiler::StaticType valueType)
+{
+    const auto &storage = m_variables.at(variable);
+    emitValueStore(storage.stack, dstType, value, valueType);
+    emitAssignment(storage.changed, "true");
+}
+
+void CppCodeGenerator::emitVariableRead(Variable *variable, CppValue *result)
+{
+    emitValueRead(result, m_variables.at(variable).stack);
+}
+
+const CppNamedIdentifier *CppCodeGenerator::variablePointer(Variable *variable)
+{
+    includeHeader(Header::ValueData);
+    Target *owner = variable->target();
+
+    if (!owner || (owner != m_target && !owner->isStage()))
+        throw std::runtime_error("variable does not belong to the script target or stage");
+
+    const auto &variables = owner->variables();
+
+    for (size_t i = 0; i < variables.size(); ++i) {
+        if (variables[i].get() != variable)
+            continue;
+
+        const CppExpression index(std::to_string(i));
+
+        const auto ptr =
+            owner == m_target ? CppExpression::subscript(expression(getParam(FuncParam::TargetVariables)), index) : CppExpression::call("stageVariableData", { contextExpression(), index });
+        return createTemporary(CppIdentifier::Type::ValueDataPointer, "variable", ptr);
+    }
+
+    throw std::runtime_error("variable missing from its target");
+}
+
+const CppNamedIdentifier *CppCodeGenerator::createOwnedValue(CppValue *value, const std::string &name)
+{
+    includeHeader(Header::OwnedValue);
+    const auto *result = getNamedIdentifier(value, CppIdentifier::Type::ValueData, name, true);
+    m_ownedValues.insert(result);
+    return result;
 }
 
 void CppCodeGenerator::emitStatement(const CppExpression &expression)

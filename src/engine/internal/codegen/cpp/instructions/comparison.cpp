@@ -81,23 +81,28 @@ CppInstruction *Comparison::buildComparison(CppInstruction *ins, const std::stri
 {
     assert(ins->args.size() == 2);
     const auto &args = ins->getArgs();
-    auto *lhs = args[0].second;
-    auto *rhs = args[1].second;
+    const auto *dst = m_codeGen.getNamedIdentifier(ins->getFunctionReturnReg(), CppIdentifier::Type::Bool, "ret", true);
+    emitComparison(args[0].second, args[1].second, op, dst);
+    return ins->getNext();
+}
 
+void Comparison::emitComparison(CppValue *lhs, CppValue *rhs, const std::string &op, const CppNamedIdentifier *dst)
+{
     if (lhs->isConst() && rhs->isConst()) {
         const auto &a = lhs->constValue();
         const auto &b = rhs->constValue();
         const bool result = op == "==" ? a == b : op == ">" ? a > b : a < b;
-        assignResult(ins, result ? "true" : "false");
-        return ins->getNext();
+        m_codeGen.emitAssignment(dst, result ? "true" : "false");
+        return;
     }
 
     using Expr = CppExpression;
+
     if (lhs->type() == Compiler::StaticType::Bool && rhs->type() == Compiler::StaticType::Bool) {
         const auto *a = m_codeGen.castValue(lhs, Compiler::StaticType::Bool);
         const auto *b = m_codeGen.castValue(rhs, Compiler::StaticType::Bool);
-        assignResult(ins, Expr::binary(m_codeGen.expression(a), op, m_codeGen.expression(b)));
-        return ins->getNext();
+        m_codeGen.emitAssignment(dst, Expr::binary(m_codeGen.expression(a), op, m_codeGen.expression(b)));
+        return;
     }
 
     const auto a = getNumericOperand(lhs);
@@ -109,22 +114,21 @@ CppInstruction *Comparison::buildComparison(CppInstruction *ins, const std::stri
         // NaN compares as the string "NaN": equal to itself and above every other number.
         const auto neitherValid = Expr::binary(Expr::unary("!", a.valid), "&&", Expr::unary("!", b.valid));
         const auto nanComparison = op == "==" ? neitherValid : op == ">" ? Expr::binary(Expr::unary("!", a.valid), "&&", b.valid) : Expr::binary(a.valid, "&&", Expr::unary("!", b.valid));
-        assignResult(ins, Expr::conditional(bothValid, numericComparison, nanComparison));
-        return ins->getNext();
+        m_codeGen.emitAssignment(dst, Expr::conditional(bothValid, numericComparison, nanComparison));
+        return;
     }
 
     m_codeGen.emitIfElse(
         bothValid,
-        [&]() { assignResult(ins, numericComparison); },
+        [&]() { m_codeGen.emitAssignment(dst, numericComparison); },
         [&]() {
             // Convert only in the fallback branch, preserving the original values and string formatting.
             const auto *string1 = m_codeGen.castStringValue(lhs);
             const auto *string2 = m_codeGen.castStringValue(rhs);
             m_codeGen.includeHeader(CppCodeGenerator::Header::StringFunctions);
             const auto comparison = Expr::call("string_compare_case_insensitive", { m_codeGen.expression(string1), m_codeGen.expression(string2) });
-            assignResult(ins, Expr::binary(comparison, op, "0"));
+            m_codeGen.emitAssignment(dst, Expr::binary(comparison, op, "0"));
         });
-    return ins->getNext();
 }
 
 Comparison::NumericOperand Comparison::getNumericOperand(CppValue *value)
@@ -152,10 +156,4 @@ Comparison::NumericOperand Comparison::getNumericOperand(CppValue *value)
         }
     });
     return { m_codeGen.expression(number), m_codeGen.expression(valid) };
-}
-
-void Comparison::assignResult(CppInstruction *ins, const CppExpression &expression)
-{
-    const auto *result = m_codeGen.getNamedIdentifier(ins->getFunctionReturnReg(), CppIdentifier::Type::Bool, "ret", true);
-    m_codeGen.emitAssignment(result, expression);
 }

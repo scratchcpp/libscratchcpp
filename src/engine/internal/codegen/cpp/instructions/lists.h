@@ -5,6 +5,7 @@
 #include <scratchcpp/compiler.h>
 
 #include "instructiongroup.h"
+#include "../cppcodegenerator.h"
 
 namespace libscratchcpp
 {
@@ -20,6 +21,13 @@ class Lists : public InstructionGroup
         ProcessResult process(CppInstruction *ins) override;
 
     private:
+        CppExpression beginIndexCheck(CppInstruction *ins, bool includeSize = false);
+        const CppNamedIdentifier *itemPointer(CppInstruction *ins, const CppExpression &index);
+        void storeItem(CppInstruction *ins, const CppNamedIdentifier *item, Compiler::StaticType oldType);
+        void emitSearch(CppInstruction *ins, bool contains);
+
+        std::vector<std::shared_ptr<CppValue>> m_searchItems;
+
         CppInstruction *buildClearList(CppInstruction *ins);
         CppInstruction *buildRemoveListItem(CppInstruction *ins);
         CppInstruction *buildAppendToList(CppInstruction *ins);

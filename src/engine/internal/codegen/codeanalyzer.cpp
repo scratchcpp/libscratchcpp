@@ -125,6 +125,8 @@ void CodeAnalyzer::analyzeScript(const InstructionListBase &script) const
             // Store the type in the return register
             // NOTE: Get list item returns empty string if index is out of range
             ins->functionReturnReg->setType(ins->targetType | Compiler::StaticType::String);
+        } else if (ins->type == InstructionBase::Type::GetListItemIndex || ins->type == InstructionBase::Type::ListContainsItem || ins->type == InstructionBase::Type::RemoveListItem) {
+            updateListType(currentBranch, ins, typeAssignedInstructions, false);
         } else if (isProcedureCall(ins)) {
             // Variables/lists may change in procedures
             for (auto &[var, type] : currentBranch->variableTypes) {

@@ -39,6 +39,43 @@ class CodeAnalyzer_ListTypeAnalysis : public testing::Test
         std::unique_ptr<CompilerContext> m_ctx;
 };
 
+TEST_F(CodeAnalyzer_ListTypeAnalysis, SearchAndRemoveUseInferredItemTypes)
+{
+    using Op = InstructionBase::Type;
+    using Type = Compiler::StaticType;
+
+    for (auto op : { Op::GetListItemIndex, Op::ListContainsItem, Op::RemoveListItem }) {
+        InstructionListBase instructions;
+        List list("", "");
+        CompilerConstant number(Type::Number, 0);
+        CompilerConstant string(Type::String, "text");
+        const auto add = [&](Op type, CompilerValue *arg = nullptr) {
+            auto ins = std::make_shared<InstructionBase>(type, false);
+            ins->targetList = &list;
+
+            if (arg)
+                ins->args.push_back({ Type::Unknown, arg });
+
+            instructions.addInstruction(ins);
+            return ins;
+        };
+
+        auto unknown = add(op, &number);
+        add(Op::ClearList);
+        auto empty = add(op, &number);
+        add(Op::AppendToList, &number);
+        auto numeric = add(op, &number);
+        add(Op::AppendToList, &string);
+        auto mixed = add(op, &number);
+        m_analyzer->analyzeScript(instructions);
+
+        EXPECT_EQ(unknown->targetType, Type::Unknown);
+        EXPECT_EQ(empty->targetType, Type::Void);
+        EXPECT_EQ(numeric->targetType, Type::Number);
+        EXPECT_EQ(mixed->targetType, Type::Number | Type::String);
+    }
+}
+
 TEST_F(CodeAnalyzer_ListTypeAnalysis, FirstListWrite)
 {
     InstructionListBase list;

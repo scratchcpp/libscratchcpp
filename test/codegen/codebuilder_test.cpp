@@ -1612,6 +1612,39 @@ TEST_F(CodeBuilderTest, GetListSize)
     ASSERT_EQ(localList->toString(), "Lorem ipsum dolor sit");
 }
 
+TEST_F(CodeBuilderTest, SearchAndRemoveAfterClear)
+{
+    using Type = Compiler::StaticType;
+    Sprite sprite;
+    auto list = std::make_shared<List>("items", "items");
+    sprite.addList(list);
+    list->append(42);
+
+    auto *builder = m_utils.createBuilder(&sprite, true);
+    auto *item = builder->addConstValue(42);
+    builder->createListClear(list.get());
+    builder->createListRemove(list.get(), builder->addConstValue(0));
+    builder->addFunctionCall("test_print_number", Type::Void, { Type::Number }, { builder->addListItemIndex(list.get(), item) });
+    builder->addFunctionCall("test_print_bool", Type::Void, { Type::Bool }, { builder->addListContains(list.get(), item) });
+    builder->createListAppend(list.get(), item);
+    builder->addFunctionCall("test_print_number", Type::Void, { Type::Number }, { builder->addListItemIndex(list.get(), item) });
+    builder->addFunctionCall("test_print_bool", Type::Void, { Type::Bool }, { builder->addListContains(list.get(), item) });
+    auto code = builder->build();
+
+#ifdef LIBSCRATCHCPP_CPP_TEST_GENERATOR
+    return;
+#endif
+
+    Script script(&sprite, nullptr, nullptr);
+    script.setCode(code);
+    Thread thread(&sprite, &m_utils.engine(), &script);
+    auto ctx = code->createExecutionContext(&thread);
+    testing::internal::CaptureStdout();
+    code->run(ctx.get());
+
+    EXPECT_EQ(testing::internal::GetCapturedStdout(), "-1\n0\n0\n1\n");
+}
+
 TEST_F(CodeBuilderTest, GetListItemIndex)
 {
     Stage stage;

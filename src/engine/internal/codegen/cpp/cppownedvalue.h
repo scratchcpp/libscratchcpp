@@ -7,7 +7,7 @@
 namespace libscratchcpp
 {
 
-// Owns ValueData returned by a native call. Boxed/borrowed values use ValueData.
+// Owns native call results and local variables. Boxed/borrowed values use ValueData.
 class CppOwnedValue final : public ValueData
 {
     public:
