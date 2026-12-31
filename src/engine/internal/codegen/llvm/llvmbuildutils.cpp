@@ -1040,6 +1040,10 @@ llvm::Value *LLVMBuildUtils::getListItem(const LLVMListPtr &listPtr, llvm::Value
 
 llvm::Value *LLVMBuildUtils::getListItemIndex(const LLVMListPtr &listPtr, Compiler::StaticType listType, LLVMRegister *item)
 {
+    // Both index and contains use -1 for a miss. An empty list needs no search loop.
+    if (listType == Compiler::StaticType::Void)
+        return llvm::ConstantInt::getSigned(m_builder.getInt64Ty(), -1);
+
     llvm::Value *size = getListSize(listPtr);
     llvm::BasicBlock *condBlock = llvm::BasicBlock::Create(m_llvmCtx, "", m_function);
     llvm::BasicBlock *bodyBlock = llvm::BasicBlock::Create(m_llvmCtx, "", m_function);
