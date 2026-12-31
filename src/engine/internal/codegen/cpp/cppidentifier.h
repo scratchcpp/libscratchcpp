@@ -26,6 +26,10 @@ class CppIdentifier
             ContextPointer,
             TargetPointer,
             ValueDataPointerArray,
+            ListDataPointer,
+            SizePointer,
+            ConstSizePointer,
+            ListPointer,
             ListPointerArray,
             StringPtrArray
         };
@@ -63,6 +67,10 @@ class CppIdentifier
             { Type::ContextPointer, { "ExecutionContext *", true, true, false } },
             { Type::TargetPointer, { "Target *", true, true, false } },
             { Type::ValueDataPointerArray, { "ValueData **", false, true, true } },
+            { Type::ListDataPointer, { "ValueData *const *", false, true, false } },
+            { Type::SizePointer, { "size_t *", false, true, false } },
+            { Type::ConstSizePointer, { "const size_t *", false, true, false } },
+            { Type::ListPointer, { "List *", true, true, false } },
             { Type::ListPointerArray, { "List **", false, true, true } },
             { Type::StringPtrArray, { "StringPtr **", false, true, true } }
         };

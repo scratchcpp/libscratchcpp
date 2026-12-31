@@ -21,6 +21,7 @@ class Comparison : public InstructionGroup
         using InstructionGroup::InstructionGroup;
 
         ProcessResult process(CppInstruction *ins) override;
+        void emitComparison(CppValue *lhs, CppValue *rhs, const std::string &op, const CppNamedIdentifier *dst);
 
     private:
         struct NumericOperand
@@ -31,7 +32,6 @@ class Comparison : public InstructionGroup
 
         CppInstruction *buildComparison(CppInstruction *ins, const std::string &op);
         NumericOperand getNumericOperand(CppValue *value);
-        void assignResult(CppInstruction *ins, const CppExpression &expression);
 
         CppInstruction *buildCmpEQ(CppInstruction *ins);
         CppInstruction *buildCmpGT(CppInstruction *ins);

@@ -106,6 +106,12 @@ std::shared_ptr<ExecutionContext> CppExecutableCode::createExecutionContext(Thre
     return std::make_shared<CppExecutionContext>(m_ctx, thread);
 }
 
+List *CppExecutableCode::stageList(ExecutionContext *ctx, size_t index) const
+{
+    IEngine *engine = ctx->engine() ? ctx->engine() : m_ctx->engine();
+    return engine->stage()->listData()[index];
+}
+
 ValueData *CppExecutableCode::stageVariableData(ExecutionContext *ctx, size_t index) const
 {
     IEngine *engine = ctx->engine() ? ctx->engine() : m_ctx->engine();

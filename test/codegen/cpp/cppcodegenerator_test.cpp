@@ -16,6 +16,7 @@
 #include <engine/internal/codegen/cpp/cppexecutablecode.h>
 #include <engine/internal/codegen/codebuilderfactory.h>
 #include <engine/internal/codegen/icodebuilder.h>
+#include <scratchcpp/list.h>
 #include <scratchcpp/stage.h>
 #include <scratchcpp/variable.h>
 #include <scratchcpp/sprite.h>
@@ -62,6 +63,31 @@ TEST(CppCodeGeneratorTest, StringReturnValueCanBePassedToAnotherCall)
 
     const std::string source = codeGen.finalize();
     EXPECT_NE(source.find("test_print_string(string0)"), std::string::npos);
+}
+
+TEST(CppCodeGeneratorTest, ListStorageCachesSizeAndTypesOnlyInWarpMode)
+{
+    Sprite sprite;
+    auto list = std::make_shared<List>("id", "items");
+    sprite.addList(list);
+    CppInstruction append(CppInstruction::Type::AppendToList, false);
+    CppInstruction read(CppInstruction::Type::GetListItem, false);
+    append.targetList = read.targetList = list.get();
+    append.next = &read;
+
+    for (bool warp : { false, true }) {
+        CppCodeGenerator codeGen(&sprite);
+        codeGen.prepareVariables(&append, warp);
+        const auto &storage = codeGen.listStorage(list.get());
+        EXPECT_EQ(storage.size != nullptr, warp);
+        EXPECT_EQ(storage.types != nullptr, warp);
+        const std::string source = codeGen.finalize();
+
+        for (const auto *access : { "->dataPtr()", "->sizePtr()", "->allocatedSizePtr()" }) {
+            ASSERT_NE(source.find(access), std::string::npos) << source;
+            EXPECT_EQ(source.find(access), source.rfind(access)) << source;
+        }
+    }
 }
 
 TEST(CppCodeGeneratorTest, VariableCacheSynchronizesOnlyAtNonWarpYields)

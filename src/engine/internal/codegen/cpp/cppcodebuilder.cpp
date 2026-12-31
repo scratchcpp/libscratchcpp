@@ -16,6 +16,7 @@
 #include "cppinstruction.h"
 #include "cppconstant.h"
 #include "../typeutils.h"
+#include "../optimizationutils.h"
 
 using namespace libscratchcpp;
 
@@ -246,32 +247,39 @@ CompilerValue *CppCodeBuilder::addVariableValue(Variable *variable)
 
 CompilerValue *CppCodeBuilder::addListContents(List *list)
 {
-    // TODO: Add support for lists
-    return addConstValue(Value());
+    CppInstruction ins(CppInstruction::Type::GetListContents, m_loopCondition);
+    ins.targetList = list;
+    return createOp(ins, Compiler::StaticType::String);
 }
 
 CompilerValue *CppCodeBuilder::addListItem(List *list, CompilerValue *index)
 {
-    // TODO: Add support for lists
-    return addConstValue(Value());
+    CppInstruction ins(CppInstruction::Type::GetListItem, m_loopCondition);
+    ins.targetList = list;
+    auto *result = createOp(ins, Compiler::StaticType::Unknown, Compiler::StaticType::Number, { index });
+    result->isRawValue = false;
+    return result;
 }
 
 CompilerValue *CppCodeBuilder::addListItemIndex(List *list, CompilerValue *item)
 {
-    // TODO: Add support for lists
-    return addConstValue(Value());
+    CppInstruction ins(CppInstruction::Type::GetListItemIndex, m_loopCondition);
+    ins.targetList = list;
+    return createOp(ins, Compiler::StaticType::Number, Compiler::StaticType::Unknown, { item });
 }
 
 CompilerValue *CppCodeBuilder::addListContains(List *list, CompilerValue *item)
 {
-    // TODO: Add support for lists
-    return addConstValue(Value());
+    CppInstruction ins(CppInstruction::Type::ListContainsItem, m_loopCondition);
+    ins.targetList = list;
+    return createOp(ins, Compiler::StaticType::Bool, Compiler::StaticType::Unknown, { item });
 }
 
 CompilerValue *CppCodeBuilder::addListSize(List *list)
 {
-    // TODO: Add support for lists
-    return addConstValue(Value());
+    CppInstruction ins(CppInstruction::Type::GetListSize, m_loopCondition);
+    ins.targetList = list;
+    return createOp(ins, Compiler::StaticType::Number);
 }
 
 CompilerValue *CppCodeBuilder::addProcedureArgument(const std::string &name)
@@ -479,27 +487,37 @@ void CppCodeBuilder::createVariableWrite(Variable *variable, CompilerValue *valu
 
 void CppCodeBuilder::createListClear(List *list)
 {
-    // TODO: Add support for lists
+    CppInstruction ins(CppInstruction::Type::ClearList, m_loopCondition);
+    ins.targetList = list;
+    createOp(ins, Compiler::StaticType::Void);
 }
 
 void CppCodeBuilder::createListRemove(List *list, CompilerValue *index)
 {
-    // TODO: Add support for lists
+    CppInstruction ins(CppInstruction::Type::RemoveListItem, m_loopCondition);
+    ins.targetList = list;
+    createOp(ins, Compiler::StaticType::Void, Compiler::StaticType::Number, { index });
 }
 
 void CppCodeBuilder::createListAppend(List *list, CompilerValue *item)
 {
-    // TODO: Add support for lists
+    CppInstruction ins(CppInstruction::Type::AppendToList, m_loopCondition);
+    ins.targetList = list;
+    createOp(ins, Compiler::StaticType::Void, OptimizationUtils::optimizeValueType(m_ctx, item), { item });
 }
 
 void CppCodeBuilder::createListInsert(List *list, CompilerValue *index, CompilerValue *item)
 {
-    // TODO: Add support for lists
+    CppInstruction ins(CppInstruction::Type::InsertToList, m_loopCondition);
+    ins.targetList = list;
+    createOp(ins, Compiler::StaticType::Void, { Compiler::StaticType::Number, OptimizationUtils::optimizeValueType(m_ctx, item) }, { index, item });
 }
 
 void CppCodeBuilder::createListReplace(List *list, CompilerValue *index, CompilerValue *item)
 {
-    // TODO: Add support for lists
+    CppInstruction ins(CppInstruction::Type::ListReplace, m_loopCondition);
+    ins.targetList = list;
+    createOp(ins, Compiler::StaticType::Void, { Compiler::StaticType::Number, OptimizationUtils::optimizeValueType(m_ctx, item) }, { index, item });
 }
 
 void CppCodeBuilder::beginIfStatement(CompilerValue *cond)

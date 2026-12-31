@@ -38,7 +38,8 @@ class LIBSCRATCHCPP_TEST_EXPORT CppCodeGenerator
             Functions,
             OwnedValue,
             ExecutionContext,
-            Target
+            Target,
+            List
         };
 
         explicit CppCodeGenerator(Target *target = nullptr);
@@ -77,6 +78,24 @@ class LIBSCRATCHCPP_TEST_EXPORT CppCodeGenerator
 
         CppExpression expression(const CppIdentifier *identifier);
         CppExpression contextExpression();
+
+        struct ListStorage
+        {
+                const CppNamedIdentifier *ptr = nullptr;
+                const CppNamedIdentifier *dataPtr = nullptr;
+                const CppNamedIdentifier *sizePtr = nullptr;
+                const CppNamedIdentifier *allocatedSizePtr = nullptr;
+                const CppNamedIdentifier *size = nullptr;
+                const CppNamedIdentifier *types = nullptr;
+
+                CppExpression call(const std::string &method, std::vector<CppExpression> args = {}) const;
+                CppExpression data() const;
+                CppExpression runtimeSize() const;
+                CppExpression length() const;
+        };
+
+        const ListStorage &listStorage(List *list) const { return m_lists.at(list); }
+        void reloadLists();
         void prepareVariables(CppInstruction *first, bool warp);
         void syncVariables();
         void reloadVariables();
@@ -85,7 +104,7 @@ class LIBSCRATCHCPP_TEST_EXPORT CppCodeGenerator
         void emitVariableRead(Variable *variable, CppValue *result);
 
         void emitValueStore(const CppNamedIdentifier *dst, Compiler::StaticType dstType, CppValue *value, Compiler::StaticType valueType);
-        void emitValueRead(CppValue *result, const CppNamedIdentifier *src);
+        void emitValueRead(CppValue *result, const CppNamedIdentifier *src, Compiler::StaticType sourceTypes = Compiler::StaticType::Unknown);
         const CppNamedIdentifier *createOwnedValue(CppValue *value, const std::string &name);
         void emitStatement(const CppExpression &expression);
         void emitAssignment(const CppNamedIdentifier *dst, const CppExpression &expression);
@@ -100,6 +119,7 @@ class LIBSCRATCHCPP_TEST_EXPORT CppCodeGenerator
                 const CppNamedIdentifier *changed = nullptr;
         };
 
+        void prepareList(List *list);
         const CppNamedIdentifier *variablePointer(Variable *variable);
 
         enum class FuncParam
@@ -146,6 +166,7 @@ class LIBSCRATCHCPP_TEST_EXPORT CppCodeGenerator
         bool m_warp = false;
         const CppNamedIdentifier *m_targetValid = nullptr;
         std::unordered_map<Variable *, VariableStorage> m_variables;
+        std::unordered_map<List *, ListStorage> m_lists;
         CppCodeStream m_codeStream;
 
         std::unordered_map<CppValue *, std::shared_ptr<CppIdentifier>> m_identifiers;

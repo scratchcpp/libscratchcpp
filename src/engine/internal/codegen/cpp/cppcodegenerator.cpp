@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
+#include <scratchcpp/list.h>
 #include <scratchcpp/target.h>
 #include <scratchcpp/variable.h>
 #include <optional>
@@ -38,6 +39,7 @@ const std::unordered_map<CppCodeGenerator::Header, std::string> CppCodeGenerator
     { Header::Functions, "\"cppfunctions.h\"" },
     { Header::OwnedValue, "\"cppownedvalue.h\"" },
     { Header::ExecutionContext, "<scratchcpp/executioncontext.h>" },
+    { Header::List, "<scratchcpp/list.h>" },
     { Header::Target, "<scratchcpp/target.h>" }
 };
 
@@ -561,13 +563,13 @@ void CppCodeGenerator::emitValueStore(const CppNamedIdentifier *dst, Compiler::S
     visitValue(value, [&](Compiler::StaticType type, const CppExpression &expr) { emitTypedStore(dst, dstType, type, expr); });
 }
 
-void CppCodeGenerator::emitValueRead(CppValue *result, const CppNamedIdentifier *src)
+void CppCodeGenerator::emitValueRead(CppValue *result, const CppNamedIdentifier *src, Compiler::StaticType sourceTypes)
 {
     const auto types = result->type();
     result->isRawValue = TypeUtils::isSingleType(types);
     const auto *dst = getNamedIdentifier(result, getType(types), "variableValue", true);
 
-    visitType(src, types, [&](Compiler::StaticType type) {
+    visitType(src, types & sourceTypes, [&](Compiler::StaticType type) {
         auto value = CppExpression::member(src, valueMember(type));
 
         // Preserve the string if the variable is overwritten before this read is used.
@@ -832,6 +834,73 @@ std::string CppCodeGenerator::toExpression(const CppIdentifier *identifier)
     return named->name;
 }
 
+CppExpression CppCodeGenerator::ListStorage::call(const std::string &method, std::vector<CppExpression> args) const
+{
+    return CppExpression::call(ptr->name + "->" + method, std::move(args));
+}
+
+CppExpression CppCodeGenerator::ListStorage::data() const
+{
+    // The address of the data pointer is stable even when the list grows.
+    return CppExpression::unary("*", CppExpression(dataPtr->name));
+}
+
+CppExpression CppCodeGenerator::ListStorage::runtimeSize() const
+{
+    return CppExpression::unary("*", CppExpression(sizePtr->name));
+}
+
+CppExpression CppCodeGenerator::ListStorage::length() const
+{
+    return size ? CppExpression(size->name) : runtimeSize();
+}
+
+void CppCodeGenerator::prepareList(List *list)
+{
+    Target *owner = list->target();
+
+    if (!owner || (owner != m_target && !owner->isStage()))
+        throw std::runtime_error("list does not belong to the script target or stage");
+
+    includeHeader(Header::List);
+    const auto &lists = owner->lists();
+
+    for (size_t i = 0; i < lists.size(); ++i) {
+        if (lists[i].get() != list)
+            continue;
+
+        const CppExpression index(std::to_string(i));
+        const auto ptr = owner == m_target ? CppExpression::subscript(expression(getParam(FuncParam::TargetLists)), index)
+                                           : CppExpression::call("stageList", { contextExpression(), index });
+        auto &storage = m_lists[list];
+        storage.ptr = createTemporary(CppIdentifier::Type::ListPointer, "list", ptr);
+        storage.dataPtr = createTemporary(CppIdentifier::Type::ListDataPointer, "listData", storage.call("dataPtr"));
+        storage.sizePtr = createTemporary(CppIdentifier::Type::SizePointer, "listSizePtr", storage.call("sizePtr"));
+        storage.allocatedSizePtr = createTemporary(CppIdentifier::Type::ConstSizePointer, "listCapacity", storage.call("allocatedSizePtr"));
+
+        if (m_warp) {
+            includeHeader(Header::Cstdint);
+            storage.size = createNamedIdentifier(CppIdentifier::Type::UInt64, "listSize", true);
+            storage.types = createNamedIdentifier(CppIdentifier::Type::UInt64, "listTypes", true);
+        }
+
+        return;
+    }
+
+    throw std::runtime_error("list missing from its target");
+}
+
+void CppCodeGenerator::reloadLists()
+{
+    for (const auto &[list, storage] : m_lists) {
+        if (!storage.size)
+            continue;
+
+        emitAssignment(storage.size, storage.runtimeSize());
+        emitAssignment(storage.types, CppExpression(std::to_string(static_cast<unsigned>(Compiler::StaticType::Unknown))));
+    }
+}
+
 void CppCodeGenerator::prepareVariables(CppInstruction *first, bool warp)
 {
     m_warp = warp;
@@ -839,6 +908,9 @@ void CppCodeGenerator::prepareVariables(CppInstruction *first, bool warp)
     // Discover variables before emitting any branches or loops, including calls
     // that precede a write in the loop body but follow it on the next iteration.
     for (auto *ins = first; ins; ins = ins->getNext()) {
+        if (ins->targetList && !m_lists.count(ins->targetList))
+            prepareList(ins->targetList);
+
         if (ins->type == CppInstruction::Type::InvalidateTarget && !m_targetValid)
             m_targetValid = createTemporary(CppIdentifier::Type::Bool, "targetValid", "true");
 
@@ -857,6 +929,7 @@ void CppCodeGenerator::prepareVariables(CppInstruction *first, bool warp)
     }
 
     reloadVariables();
+    reloadLists();
 }
 
 void CppCodeGenerator::reloadVariables()
@@ -900,6 +973,7 @@ void CppCodeGenerator::emitYield()
     syncVariables();
     // TODO: Suspend execution here when coroutine support is implemented.
     reloadVariables();
+    reloadLists();
 }
 
 void CppCodeGenerator::emitVariableWrite(Variable *variable, Compiler::StaticType dstType, CppValue *value, Compiler::StaticType valueType)

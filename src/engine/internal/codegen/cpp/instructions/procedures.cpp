@@ -35,6 +35,7 @@ CppInstruction *Procedures::buildCallProcedure(CppInstruction *ins)
     m_codeGen.syncVariables();
     // TODO: Emit the procedure call here.
     m_codeGen.reloadVariables();
+    m_codeGen.reloadLists();
     return ins->getNext();
 }
 
